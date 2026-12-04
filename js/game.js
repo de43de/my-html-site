@@ -4,6 +4,7 @@
    移动端：底部触控按钮（左 / 右 / 旋转 / 下 / 硬降）
    ============================================================ */
 (function () {
+    let currentGame = 'tetris'; // 当前激活的小游戏：tetris / gomoku / minesweeper
     const view = document.getElementById('gameView');
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
@@ -237,6 +238,7 @@
     window.addEventListener('keydown', function (e) {
         if (location.hash !== '#/game') return;
         if (e.key === 'Escape') { closeGame(); return; }
+        if (currentGame !== 'tetris') return; // 五子棋 tab 下不响应俄罗斯方块操作
         if (['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', ' '].indexOf(e.key) >= 0) e.preventDefault();
         if (over) {
             if (e.key === ' ' || e.key === 'Enter') start();
@@ -270,15 +272,48 @@
         else togglePause();
     });
 
-    // ---------- 路由 ----------
+    // ---------- 路由 + 游戏切换 ----------
     const glitchCanvas = document.getElementById('glitchCanvas');
+    const gameTabs = document.getElementById('gameTabs');
+    const gameSections = document.querySelectorAll('.game-section');
+
     function isOverlay() {
         return location.hash === '#/tools' || location.hash === '#/game';
     }
+
+    // 切换到指定游戏：按 data-game 与 section-<name> 自动匹配，加法新游戏无需改这里
+    function switchGame(name) {
+        currentGame = name;
+        gameTabs.querySelectorAll('.game-tab').forEach(function (tab) {
+            const active = tab.getAttribute('data-game') === name;
+            tab.classList.toggle('active', active);
+            tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        gameSections.forEach(function (section) {
+            section.hidden = section.id !== 'section-' + name;
+        });
+        // 通知各游戏：面板是否可见、是否被激活
+        window.dispatchEvent(new CustomEvent('games-panel', {
+            detail: {
+                open: location.hash === '#/game',
+                active: name,
+                visible: name
+            }
+        }));
+    }
+
+    gameTabs.addEventListener('click', function (e) {
+        const tab = e.target.closest('.game-tab');
+        if (!tab) return;
+        switchGame(tab.getAttribute('data-game'));
+    });
+
     function closeGame() {
+        // 用 replaceState 去掉 hash：不触发浏览器「跳到锚点/顶部」的默认滚动，
+        // 也不像 location.hash='' 那样把页面拽回最上面；且不会新增历史记录。
         if (location.hash === '#/game') {
-            if (window.history.length > 1) history.back();
-            else location.hash = '';
+            history.replaceState(null, '', location.pathname + location.search);
+            applyRoute(); // replaceState 不触发 hashchange，手动同步面板状态
         }
     }
     function applyRoute() {
@@ -294,6 +329,14 @@
         } else {
             running = false;                            // 关闭面板即暂停
         }
+        // 通知 gomoku 当前面板开关状态
+        window.dispatchEvent(new CustomEvent('games-panel', {
+            detail: {
+                open: open,
+                active: currentGame,
+                visible: open ? currentGame : null
+            }
+        }));
     }
     window.addEventListener('hashchange', applyRoute);
     document.getElementById('gameClose').addEventListener('click', closeGame);
