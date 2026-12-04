@@ -35,8 +35,8 @@
         <div class="post-list" id="postList"></div>
 
         <!-- 小游戏入口 -->
-        <a class="game-shell" id="gameShell" href="#/game" aria-label="俄罗斯方块">
-            <i class="fas fa-gamepad"></i> 小游戏 <span class="game-tag">俄罗斯方块</span>
+        <a class="game-shell" id="gameShell" href="#/game" aria-label="小游戏">
+            <i class="fas fa-gamepad"></i> 小游戏
         </a>
 
         <!-- 实用小工具入口 -->
@@ -81,13 +81,25 @@
         </div>
     </div>
 
-    <!-- 小游戏面板 -->
+    <!-- 小游戏面板（俄罗斯方块 + 五子棋） -->
     <div class="game-view" id="gameView" aria-hidden="true">
         <div class="game-panel">
             <div class="game-head">
-                <span class="game-title"><i class="fas fa-gamepad"></i> 俄罗斯方块</span>
+                <span class="game-title"><i class="fas fa-gamepad"></i> 小游戏</span>
                 <button class="game-close" id="gameClose" aria-label="关闭">×</button>
             </div>
+            <div class="game-body">
+            <div class="game-tabs" id="gameTabs" role="tablist">
+                <button class="game-tab active" data-game="tetris" role="tab" aria-selected="true"><i class="fas fa-th"></i> 俄罗斯方块</button>
+                <button class="game-tab" data-game="gomoku" role="tab" aria-selected="false"><i class="fas fa-circle-notch"></i> 五子棋</button>
+                <button class="game-tab" data-game="minesweeper" role="tab" aria-selected="false"><i class="fas fa-bomb"></i> 扫雷</button>
+                <button class="game-tab" data-game="slidingpuzzle" role="tab" aria-selected="false"><i class="fas fa-grip"></i> 华容道</button>
+                <button class="game-tab" data-game="number43" role="tab" aria-selected="false"><i class="fas fa-calculator"></i> 凑43</button>
+                <button class="game-tab" data-game="memoryflip" role="tab" aria-selected="false"><i class="fas fa-clone"></i> 记忆翻牌</button>
+                <button class="game-tab" data-game="game2048" role="tab" aria-selected="false"><i class="fas fa-th-large"></i> 2048</button>
+                <button class="game-tab" data-game="sudoku" role="tab" aria-selected="false"><i class="fas fa-table"></i> 数独</button>
+            </div>
+            <div class="game-section" id="section-tetris">
             <div class="game-main">
                 <div class="game-stage">
                     <canvas id="gameCanvas"></canvas>
@@ -115,6 +127,185 @@
                 <button data-act="down" aria-label="下移">↓</button>
                 <button data-act="drop" aria-label="硬降">⤓</button>
             </div>
+            </div><!-- /section-tetris -->
+
+            <div class="game-section" id="section-gomoku" hidden>
+                <div class="gomoku-main">
+                    <div class="gomoku-stage">
+                        <canvas id="gomokuCanvas"></canvas>
+                    </div>
+                    <div class="gomoku-side">
+                        <div class="gomoku-status turn" id="gomokuStatus">轮到你（黑）落子</div>
+                        <div class="gomoku-score">
+                            <div class="score-cell"><span class="score-dot black"></span><span class="score-label">你</span><strong id="scoreBlack">0</strong></div>
+                            <div class="score-cell"><span class="score-dot placeholder"></span><span class="score-label">平</span><strong id="scoreDraw">0</strong></div>
+                            <div class="score-cell"><span class="score-dot white"></span><span class="score-label">AI</span><strong id="scoreWhite">0</strong></div>
+                        </div>
+                        <div class="game-next">
+                            <span>难度</span>
+                            <select id="gomokuDifficulty" class="gomoku-select">
+                                <option value="easy">简单</option>
+                                <option value="normal" selected>普通</option>
+                                <option value="hard">困难</option>
+                            </select>
+                        </div>
+                        <button class="game-btn" id="gomokuUndo">悔棋</button>
+                        <button class="game-btn" id="gomokuStart">重新开局</button>
+                        <div class="gomoku-tip">点击交叉点落子 · 先连成五子者胜</div>
+                    </div>
+                </div>
+            </div><!-- /section-gomoku -->
+
+            <div class="game-section" id="section-minesweeper" hidden>
+                <div class="ms-main">
+                    <div class="ms-bar">
+                        <div class="ms-counter"><span class="ms-ico">💣</span><strong id="msMines">10</strong></div>
+                        <button class="ms-face" id="msFace" aria-label="重新开局">🙂</button>
+                        <div class="ms-counter"><span class="ms-ico">⏱</span><strong id="msTime">0</strong></div>
+                    </div>
+                    <div class="ms-wrap">
+                        <div class="ms-board" id="msBoard"></div>
+                    </div>
+                    <div class="ms-controls">
+                        <div class="game-next">
+                            <span>难度</span>
+                            <select id="msLevel" class="gomoku-select">
+                                <option value="easy" selected>简单 9×9</option>
+                                <option value="normal">中等 16×16</option>
+                                <option value="hard">困难 30×16</option>
+                            </select>
+                        </div>
+                        <button class="game-btn" id="msFlagMode" aria-pressed="false">🚩 标旗模式：关</button>
+                    </div>
+                    <div class="ms-tip" id="msMsg">左键翻开 · 右键标旗 · 双击数字快速展开</div>
+                </div>
+            </div><!-- /section-minesweeper -->
+
+            <div class="game-section" id="section-slidingpuzzle" hidden>
+                <div class="ms-main">
+                    <div class="ms-bar">
+                        <div class="ms-counter"><span class="ms-ico">⏱</span><strong id="spTime">0</strong></div>
+                        <button class="ms-face" id="spShuffle" aria-label="重新打乱">🔀</button>
+                        <div class="ms-counter"><span class="ms-ico">👣</span><strong id="spSteps">0</strong></div>
+                    </div>
+                    <div class="ms-wrap">
+                        <div class="sp-board" id="spBoard"></div>
+                    </div>
+                    <div class="ms-controls">
+                        <div class="game-next">
+                            <span>难度</span>
+                            <select id="spLevel" class="gomoku-select">
+                                <option value="3">简单 3×3</option>
+                                <option value="4" selected>中等 4×4</option>
+                                <option value="5">困难 5×5</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="ms-tip" id="spMsg">点空格旁边的块移动 · 也可按方向键 · 排成顺序即获胜</div>
+                </div>
+            </div><!-- /section-slidingpuzzle -->
+
+            <div class="game-section" id="section-number43" hidden>
+                <div class="ms-main">
+                    <div class="ms-bar">
+                        <div class="ms-counter"><span class="ms-ico">⏱</span><strong id="n43Time">43</strong></div>
+                        <span class="n43-goal">用 + − × ÷ 凑出 <b>43</b></span>
+                        <div class="ms-counter"><span class="ms-ico">🏆</span><strong id="n43Best">—</strong></div>
+                    </div>
+                    <div class="n43-board" id="n43Tiles"></div>
+                    <div class="n43-ops" id="n43Ops">
+                        <button class="n43-op" data-op="+" type="button">+</button>
+                        <button class="n43-op" data-op="-" type="button">−</button>
+                        <button class="n43-op" data-op="*" type="button">×</button>
+                        <button class="n43-op" data-op="/" type="button">÷</button>
+                    </div>
+                    <div class="n43-actions">
+                        <button class="game-btn" id="n43Hint">提示</button>
+                        <button class="game-btn" id="n43Undo">悔棋</button>
+                        <button class="game-btn" id="n43Reset">重来</button>
+                        <button class="game-btn" id="n43New">换一题</button>
+                    </div>
+                    <div class="ms-tip" id="n43Msg">点一个数字 → 选运算符 → 再点一个数字</div>
+                </div>
+            </div><!-- /section-number43 -->
+
+            <div class="game-section" id="section-memoryflip" hidden>
+                <div class="ms-main">
+                    <div class="ms-bar">
+                        <div class="ms-counter"><span class="ms-ico">⏱</span><strong id="mfTime">0</strong></div>
+                        <div class="ms-counter"><span class="ms-ico">👣</span><strong id="mfSteps">0</strong></div>
+                        <div class="ms-counter"><span class="ms-ico">✓</span><strong id="mfMatched">0 / 5</strong></div>
+                        <div class="ms-counter"><span class="ms-ico">🏆</span><strong id="mfBest">—</strong></div>
+                    </div>
+                    <div class="mf-board" id="mfBoard"></div>
+                    <div class="ms-controls">
+                        <div class="game-next">
+                            <span>难度</span>
+                            <select id="mfLevel" class="gomoku-select">
+                                <option value="easy">简单 3 对</option>
+                                <option value="normal" selected>中等 5 对</option>
+                                <option value="hard">困难 8 对</option>
+                            </select>
+                        </div>
+                        <button class="game-btn" id="mfNew">重开</button>
+                    </div>
+                    <div class="ms-tip" id="mfMsg">翻开两张，找出相同的图案</div>
+                </div>
+            </div><!-- /section-memoryflip -->
+
+            <div class="game-section" id="section-game2048" hidden>
+                <div class="ms-main">
+                    <div class="ms-bar">
+                        <div class="ms-counter"><span class="ms-ico">◆</span><strong id="g2048Score">0</strong></div>
+                        <div class="ms-counter"><span class="ms-ico">🏆</span><strong id="g2048Best">0</strong></div>
+                    </div>
+                    <div class="g2048-wrap">
+                        <div class="g2048-board" id="g2048Board"></div>
+                    </div>
+                    <div class="n43-actions">
+                        <button class="game-btn" id="g2048Undo">撤销</button>
+                        <button class="game-btn" id="g2048New">新游戏</button>
+                    </div>
+                    <div class="ms-tip" id="g2048Msg">方向键 / WASD / 滑动合并相同数字 · 凑出 2048</div>
+                </div>
+            </div><!-- /section-game2048 -->
+
+            <div class="game-section" id="section-sudoku" hidden>
+                <div class="ms-main">
+                    <div class="ms-bar">
+                        <div class="ms-counter"><span class="ms-ico">⏱</span><strong id="suTime">0</strong></div>
+                        <div class="game-next" style="flex:0 0 auto">
+                            <select id="suLevel" class="gomoku-select">
+                                <option value="easy">简单</option>
+                                <option value="normal" selected>中等</option>
+                                <option value="hard">困难</option>
+                            </select>
+                        </div>
+                        <div class="ms-counter"><span class="ms-ico">✗</span><strong id="suMistakes">0</strong></div>
+                    </div>
+                    <div class="su-board" id="suBoard"></div>
+                    <div class="su-pad" id="suPad">
+                        <button class="su-pad-btn" data-v="1" type="button">1</button>
+                        <button class="su-pad-btn" data-v="2" type="button">2</button>
+                        <button class="su-pad-btn" data-v="3" type="button">3</button>
+                        <button class="su-pad-btn" data-v="4" type="button">4</button>
+                        <button class="su-pad-btn" data-v="5" type="button">5</button>
+                        <button class="su-pad-btn" data-v="6" type="button">6</button>
+                        <button class="su-pad-btn" data-v="7" type="button">7</button>
+                        <button class="su-pad-btn" data-v="8" type="button">8</button>
+                        <button class="su-pad-btn" data-v="9" type="button">9</button>
+                    </div>
+                    <div class="n43-actions">
+                        <button class="game-btn" id="suNote">✎ 笔记：关</button>
+                        <button class="game-btn" id="suErase">擦除</button>
+                        <button class="game-btn" id="suHint">提示</button>
+                        <button class="game-btn" id="suCheck">检查</button>
+                        <button class="game-btn" id="suNew">新题</button>
+                    </div>
+                    <div class="ms-tip" id="suMsg">选一个格子，填入 1–9</div>
+                </div>
+            </div><!-- /section-sudoku -->
+            </div><!-- /game-body -->
         </div>
     </div>
 
@@ -123,5 +314,12 @@
     <script src="js/main.js"></script>
     <script src="js/tools.js"></script>
     <script src="js/game.js"></script>
+    <script src="js/gomoku.js"></script>
+    <script src="js/minesweeper.js"></script>
+    <script src="js/slidingpuzzle.js"></script>
+    <script src="js/number43.js"></script>
+    <script src="js/memoryflip.js"></script>
+    <script src="js/game2048.js"></script>
+    <script src="js/sudoku.js"></script>
 </body>
 </html>

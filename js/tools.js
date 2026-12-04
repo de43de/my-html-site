@@ -520,17 +520,16 @@
     }
     window.addEventListener('hashchange', applyRoute);
 
-    document.getElementById('toolsClose').addEventListener('click', function () {
+    function closeTools() {
+        // 用 replaceState 去掉 hash，避免浏览器默认滚动回顶部
         if (location.hash === '#/tools') {
-            if (window.history.length > 1) { history.back(); }
-            else { location.hash = ''; }
+            history.replaceState(null, '', location.pathname + location.search);
+            applyRoute(); // replaceState 不触发 hashchange，手动同步面板状态
         }
-    });
+    }
+    document.getElementById('toolsClose').addEventListener('click', closeTools);
     window.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && location.hash === '#/tools') {
-            if (window.history.length > 1) { history.back(); }
-            else { location.hash = ''; }
-        }
+        if (e.key === 'Escape') closeTools();
     });
 
     // 初始
