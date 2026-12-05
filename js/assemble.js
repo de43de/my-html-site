@@ -24,8 +24,9 @@
     var MAX = small ? 1600 : 3600;     // 粒子上限
     var FLIGHT = 1050;                 // 单粒子飞行时长
     var STAGGER = 430;                 // 入场错峰窗口
-    var PUSH_R = 130;                  // 指针影响半径
-    var PUSH_F = 2.4;                  // 推力
+    var PUSH_R = 120;                  // 指针影响半径
+    var PUSH_MAX = 16;                 // 单颗粒子最大位移（px），硬上限
+    var PUSH_EASE = 0.16;              // 位移逼近速度，越小越柔
 
     var ink = (getComputedStyle(document.documentElement).getPropertyValue('--text-1') || '').trim() || '#141414';
 
@@ -115,7 +116,7 @@
                 sx: cx + Math.cos(ang) * rad,
                 sy: cy + Math.sin(ang) * rad,
                 x: tjx, y: tjy,
-                ox: 0, oy: 0, vx: 0, vy: 0,
+                ox: 0, oy: 0,
                 size: square ? 1.5 + Math.random() * 1.3 : 0.85 + Math.random() * 0.85,
                 square: square,
                 rot: Math.random() * Math.PI,
@@ -197,7 +198,7 @@
             var p = particles[i];
             p.x = p.tx;
             p.y = p.ty;
-            p.ox = p.oy = p.vx = p.vy = 0;
+            p.ox = p.oy = 0;
         }
         paintAll();
         phase = 'settled';
@@ -226,7 +227,9 @@
         }, 400);
     }
 
-    /* ---------- 落定后：指针推开 + 阻尼弹簧回位 ---------- */
+    /* ---------- 落定后：指针压出一个平滑的坑 ----------
+       位移量有硬上限（PUSH_MAX），并且用指数逼近而不是速度积分，
+       所以既不会过冲回弹，也不会因为指针停住而越推越远 */
     function idleStep(myGen) {
         if (myGen !== gen) return;
         raf = 0;
@@ -235,23 +238,30 @@
         ctx.fillStyle = ink;
         for (var i = 0; i < particles.length; i++) {
             var p = particles[i];
-            var dx = pointer.x - (p.tx + p.ox);
-            var dy = pointer.y - (p.ty + p.oy);
-            var d = Math.sqrt(dx * dx + dy * dy) || 1;
-            if (d < PUSH_R) {
-                var f = (1 - d / PUSH_R) * PUSH_F;
-                p.vx -= (dx / d) * f;
-                p.vy -= (dy / d) * f;
+            var dx = pointer.x - p.tx;
+            var dy = pointer.y - p.ty;
+            var d = Math.sqrt(dx * dx + dy * dy);
+            var tOx = 0, tOy = 0;
+            if (d < PUSH_R && d > 0.001) {
+                var cap = PUSH_MAX * (1 - d / PUSH_R);
+                tOx = -(dx / d) * cap;
+                tOy = -(dy / d) * cap;
             }
-            p.vx += (-0.14 * p.ox) - 0.24 * p.vx;
-            p.vy += (-0.14 * p.oy) - 0.24 * p.vy;
-            p.ox += p.vx;
-            p.oy += p.vy;
-            if (Math.abs(p.ox) + Math.abs(p.oy) + Math.abs(p.vx) + Math.abs(p.vy) > 0.06) alive = true;
+            p.ox += (tOx - p.ox) * PUSH_EASE;
+            p.oy += (tOy - p.oy) * PUSH_EASE;
+            if (Math.abs(p.ox - tOx) + Math.abs(p.oy - tOy) > 0.08) alive = true;
             paint(p, 1);
         }
         ctx.globalAlpha = 1;
-        if (alive) raf = requestAnimationFrame(function () { idleStep(myGen); });
+        if (alive) {
+            raf = requestAnimationFrame(function () { idleStep(myGen); });
+            return;
+        }
+        /* 收敛：抹掉残余偏移，画一帧干净的 */
+        for (var j = 0; j < particles.length; j++) {
+            particles[j].ox = particles[j].oy = 0;
+        }
+        paintAll();
     }
 
     /* 交棒已完成：粒子长期留在字上，不再有真字/粒子切换 */
