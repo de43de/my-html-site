@@ -29,7 +29,9 @@
     var MAX = small ? 1600 : 3600;     // 粒子上限
     var FLIGHT = 1050;                 // 单粒子飞行时长
     var STAGGER = 430;                 // 入场错峰窗口
-    var HOLD = 380;                    // 落定后停留多久再交给真字
+    var HOLD = 380;                    // 落定后停留多久再亮字
+    var TEXT_FADE = 360;               // 真字淡入时长（与 CSS 的 0.35s 对齐）
+    var PARTICLE_FADE = 420;           // 真字亮起后粒子淡出时长
     var PUSH_R = 130;                  // 指针影响半径
     var PUSH_F = 2.4;                  // 推力
 
@@ -41,8 +43,10 @@
     var gen = 0;                       // 循环代号：旧循环看到一个过期的 gen 就自己退出
     var phase = 'boot';                // boot | assemble | settled
     var t0 = 0;
-    var handedOff = false;             // 是否已经交棒给真字
+    var handedOff = false;             // 是否已经开始交棒
     var handoffTimer = 0;
+    var fadeTimer = 0;
+    var hideTimer = 0;
     var pointer = { x: -9999, y: -9999 };
 
     hero.classList.add('assembling');
@@ -235,20 +239,22 @@
         if (alive) raf = requestAnimationFrame(function () { idleStep(myGen); });
     }
 
-    /* 交棒：粒子停在字上之后，真字淡入、粒子层淡出 */
+    /* 交棒：先让真字淡入，等它亮稳了粒子再消失（顺序不能反过来） */
     function handoff() {
         handoffTimer = 0;
         if (handedOff) return;
         handedOff = true;
-        hero.classList.add('assembled');
-        canvas.style.transition = 'opacity 0.45s ease';
-        canvas.style.opacity = '0';
-        setTimeout(function () {
-            if (handedOff) {
+        hero.classList.add('assembled');       /* 真字开始淡入 */
+        fadeTimer = setTimeout(function () {
+            if (!handedOff) return;
+            canvas.style.transition = 'opacity ' + (PARTICLE_FADE / 1000) + 's ease';
+            canvas.style.opacity = '0';        /* 真字亮稳后粒子才开始淡出 */
+            hideTimer = setTimeout(function () {
+                if (!handedOff) return;
                 canvas.style.display = 'none';
                 clear();
-            }
-        }, 520);
+            }, PARTICLE_FADE + 40);
+        }, TEXT_FADE);
     }
 
     function wakeIdle() {
@@ -262,8 +268,11 @@
         var myGen = gen;
         if (raf) { cancelAnimationFrame(raf); raf = 0; }
         clearTimeout(handoffTimer);
-        handoffTimer = 0;
+        clearTimeout(fadeTimer);
+        clearTimeout(hideTimer);
+        handoffTimer = fadeTimer = hideTimer = 0;
         handedOff = false;
+        canvas.style.transition = '';
         canvas.style.display = '';
         canvas.style.opacity = '1';
         t0 = 0;
@@ -308,7 +317,9 @@
         gen++;
         if (raf) { cancelAnimationFrame(raf); raf = 0; }
         clearTimeout(handoffTimer);
-        handoffTimer = 0;
+        clearTimeout(fadeTimer);
+        clearTimeout(hideTimer);
+        handoffTimer = fadeTimer = hideTimer = 0;
         clear();
         canvas.style.display = 'none';
         hero.classList.add('assembled');
