@@ -359,6 +359,14 @@
     // ---------- 路由 ----------
     const glitchCanvas = document.getElementById('glitchCanvas');
 
+    /* 钉子 + 重力：整块舞台都能被抛出去 */
+    var physics = window.attachPanelPhysics ? window.attachPanelPhysics({
+        panel: view,
+        handle: view.querySelector('.cardstage-head'),
+        inside: true,
+        onOffscreen: function () { closePanel(); }
+    }) : null;
+
     /* 标题粒子层（惰性创建） */
     let titlePT = null;
     let closing = false;
@@ -385,6 +393,7 @@
         }
         const pt = titleParticles();
         if (pt) { if (open) pt.play(); else pt.disperse(); }
+        if (physics) { if (open) physics.refresh(); else physics.reset(); }
     }
 
     function closePanel() {

@@ -510,6 +510,13 @@
     // ---------- 路由 ----------
     const glitchCanvas = document.getElementById('glitchCanvas');
 
+    /* 钉子 + 重力：两颗钉子都掉了才能拖 / 抛 */
+    var physics = window.attachPanelPhysics ? window.attachPanelPhysics({
+        panel: document.querySelector('.tools-panel'),
+        handle: document.querySelector('.tools-head'),
+        onOffscreen: function () { closeTools(); }
+    }) : null;
+
     /* 标题粒子层（惰性创建，只在这里持有一份） */
     let titlePT = null;
     let closing = false;
@@ -530,6 +537,7 @@
         if (open) ensureActive();
         const pt = titleParticles();
         if (pt) { if (open) pt.play(); else pt.disperse(); }
+        if (physics) { if (open) physics.refresh(); else physics.reset(); }
     }
     window.addEventListener('hashchange', applyRoute);
 

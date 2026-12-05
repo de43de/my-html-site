@@ -560,6 +560,61 @@ body.forty-three-mode .post-card {
     border-color: rgba(255, 221, 68, 0.5) !important;
 }
 
+/* ---------- 面板钉子 / 重力（js/panel-physics.js） ---------- */
+.panel-pin {
+    position: absolute;
+    top: -13px;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid var(--card-border);
+    border-radius: 50%;
+    background: var(--card-bg);
+    color: var(--text-2);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+    cursor: pointer;
+    z-index: 6;
+    transition: transform 0.18s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.panel-pin svg { width: 16px; height: 16px; }
+.panel-pin.pin-left { left: -13px; }
+.panel-pin.pin-right { right: -13px; }
+.panel-pin.pin-inside { top: 12px; }
+.panel-pin.pin-inside.pin-left { left: 12px; }
+.panel-pin.pin-inside.pin-right { right: 12px; }
+.panel-pin:hover { color: var(--text-1); border-color: var(--accent); transform: translateY(-1px) scale(1.06); }
+.panel-pin:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.panel-pin.is-out {
+    animation: pinDrop 0.46s cubic-bezier(0.3, 0, 0.6, 1) forwards;
+    pointer-events: none;
+}
+@keyframes pinDrop {
+    to { transform: translateY(70px) rotate(42deg); opacity: 0; }
+}
+
+/* 钉子都在时，全屏舞台给钉子让位 */
+.cardstage.has-pins .cardstage-head { padding-left: 60px; padding-right: 60px; }
+
+/* 钉子都掉了：面板脱离固定，可拖可抛 */
+.tools-panel.is-free,
+.game-panel.is-free,
+.cardstage.is-free {
+    animation: none !important;
+    box-shadow: 0 40px 90px rgba(0, 0, 0, 0.3);
+    cursor: grab;
+    will-change: transform;
+}
+.tools-panel.is-free .tools-head,
+.game-panel.is-free .game-head,
+.cardstage.is-free .cardstage-head {
+    cursor: grab;
+    touch-action: none;
+}
+.tools-panel.is-grabbing,
+.game-panel.is-grabbing,
+.cardstage.is-grabbing { cursor: grabbing; }
 /* ---------- 粒子标题（js/particle-title.js） ---------- */
 /* 面板标题容器变成画布盒子；canvas 只覆盖标题那一小块 */
 .tools-title, .game-title, .cardstage-title { position: relative; }

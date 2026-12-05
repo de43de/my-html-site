@@ -308,6 +308,13 @@
         switchGame(tab.getAttribute('data-game'));
     });
 
+    /* 钉子 + 重力：两颗钉子都掉了才能拖 / 抛 */
+    var physics = window.attachPanelPhysics ? window.attachPanelPhysics({
+        panel: document.querySelector('.game-panel'),
+        handle: document.querySelector('.game-head'),
+        onOffscreen: function () { closeGame(); }
+    }) : null;
+
     /* 标题粒子层（惰性创建，只在这里持有一份） */
     let titlePT = null;
     let closing = false;
@@ -349,6 +356,7 @@
         }
         const pt = titleParticles();
         if (pt) { if (open) pt.play(); else pt.disperse(); }
+        if (physics) { if (open) physics.refresh(); else physics.reset(); }
         // 通知 gomoku 当前面板开关状态
         window.dispatchEvent(new CustomEvent('games-panel', {
             detail: {
