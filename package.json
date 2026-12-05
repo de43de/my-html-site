@@ -4,8 +4,9 @@
     "private": true,
     "description": "静态个人主页：粒子字标 / 想法流 / 小游戏 / 工具箱 / 项目卡片",
     "scripts": {
+        "check": "node scripts/check-syntax.mjs",
         "projects": "node scripts/fetch-projects.mjs",
         "stamp": "node scripts/stamp-assets.mjs",
-        "build": "node scripts/fetch-projects.mjs && node scripts/stamp-assets.mjs"
+        "build": "node scripts/check-syntax.mjs && node scripts/fetch-projects.mjs && node scripts/stamp-assets.mjs"
     }
 }
