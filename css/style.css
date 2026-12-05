@@ -112,6 +112,26 @@ a { color: inherit; text-decoration: none; }
     from { opacity: 0; transform: translateY(30px); }
     to { opacity: 1; transform: translateY(0); }
 }
+
+/* ---------- 首屏粒子聚合（js/assemble.js） ---------- */
+#assembleCanvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    z-index: 1;
+    pointer-events: none;
+}
+.hero-inner {
+    position: relative;
+    z-index: 2;
+}
+.hero-title {
+    transition: opacity 0.35s ease;
+}
+/* 聚合期间隐藏真实文字（仍留在 DOM 里，读屏与双击彩蛋照常可用） */
+.hero.assembling .hero-inner { animation: none; }
+.hero.assembling .hero-title { opacity: 0; }
+
 /* ---------- 想法流 ---------- */
 .stream {
     max-width: 720px;
@@ -346,6 +366,7 @@ body.forty-three-mode .post-card {
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .hero-inner { animation: none; }
+    .hero-title, .hero-sub { transition: none; }
     .post-card { transition: opacity 0.3s ease; transform: none; }
 }
 
