@@ -75,24 +75,18 @@
     <!-- Toast -->
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <!-- 项目抽屉（入口 #/projects） -->
-    <div class="drawer-view" id="projView" aria-hidden="true">
-        <div class="drawer-backdrop" id="projBackdrop"></div>
-        <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="projDrawerTitle">
-            <div class="drawer-head">
-                <span class="drawer-title" id="projDrawerTitle">
-                    <i class="fab fa-github"></i> 在做的东西
-                    <span class="drawer-count" id="projCount"></span>
-                </span>
-                <button class="drawer-close" id="projClose" aria-label="关闭">×</button>
-            </div>
-            <div class="drawer-body">
-                <div class="proj-list" id="projList"></div>
-                <a class="proj-more" href="https://github.com/de43de" target="_blank" rel="noopener noreferrer">
-                    <i class="fab fa-github"></i> 全部在 GitHub 上
-                </a>
-            </div>
-        </aside>
+    <!-- 项目卡片（入口 #/projects）：像手牌一样摆开，可悬停抬起、拖动 -->
+    <div class="cardstage" id="projView" aria-hidden="true">
+        <div class="cardstage-backdrop" id="projBackdrop"></div>
+        <div class="cardstage-head">
+            <span class="cardstage-title">
+                <i class="fab fa-github"></i> 在做的东西
+                <span class="cardstage-count" id="projCount"></span>
+            </span>
+            <button class="drawer-close" id="projClose" aria-label="关闭">×</button>
+        </div>
+        <div class="card-hand" id="projHand"></div>
+        <p class="cardstage-hint">悬停抬起 · 按住拖动 · 轻点打开仓库 · Esc 关闭</p>
     </div>
 
     <!-- 实用工具面板 -->
