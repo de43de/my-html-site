@@ -125,13 +125,12 @@ a { color: inherit; text-decoration: none; }
     position: relative;
     z-index: 2;
 }
+/* 字标完全由粒子呈现：真字在视觉上直接抹掉（色透明 + 无阴影），只留给读屏和采样 */
 .hero-title {
-    transition: opacity 0.35s ease;
+    color: transparent;
+    text-shadow: none;
+    transition: none;
 }
-/* 有 JS 时首屏真字永不显示，字标完全由粒子呈现（h1 留在 DOM 里给读屏） */
-html.js .hero-title { opacity: 0; }
-/* 只有粒子层彻底没起来时，才把真字放出来兜底 */
-.hero.text-fallback .hero-title { opacity: 1; }
 /* 聚合期间不上首屏那个入场动画，避免两层淡入打架 */
 .hero.assembling .hero-inner { animation: none; }
 

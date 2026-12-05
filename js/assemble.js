@@ -212,11 +212,18 @@
         canvas.style.display = '';
         canvas.style.opacity = '1';
         measure();
-        if (!build()) {
-            hero.classList.add('text-fallback');
-            return;
-        }
+        if (!build()) { scheduleRetry(); return; }
         settle();
+    }
+
+    /* 采不到点就短间隔重试（字体或布局还没稳），retry 完仍失败就保持空白，绝不回退到真字 */
+    var buildTries = 0;
+    function scheduleRetry() {
+        if (buildTries >= 3) return;
+        buildTries++;
+        setTimeout(function () {
+            if (mqReduce.matches) { drawStatic(); } else { run(); }
+        }, 400);
     }
 
     /* ---------- 落定后：指针推开 + 阻尼弹簧回位 ---------- */
@@ -263,10 +270,11 @@
         canvas.style.opacity = '1';
         t0 = 0;
         measure();
-        if (!build()) {                 /* 采样失败：交给兜底，把真字放出来 */
-            hero.classList.add('text-fallback');
+        if (!build()) {                 /* 采不到点：短间隔重试，不回退到真字 */
+            scheduleRetry();
             return;
         }
+        buildTries = 0;
         phase = 'assemble';
         raf = requestAnimationFrame(function (n) { assembleStep(myGen, n); });
     }
@@ -299,16 +307,18 @@
         if (e.matches) { drawStatic(); } else { run(); }
     });
 
-    function boot() {
+    var booted = false;
+    function bootOnce() {
+        if (booted) return;
+        booted = true;
         if (mqReduce.matches) { drawStatic(); return; }
         run();
     }
 
-    /* 等字体就位再采样，否则量到的是回退字体的字形 */
+    /* 等字体就位再采样，量到的才是真字形；等不到也不能空着，1.2s 后先起动画 */
     if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(boot);
-    } else {
-        boot();
+        document.fonts.ready.then(bootOnce);
     }
+    setTimeout(bootOnce, 1200);
 
 })();

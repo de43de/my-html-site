@@ -88,7 +88,7 @@ npx serve .
 ## 技术要点
 
 - 原生 JS，无打包步骤；每个功能一个 IIFE 模块，靠 DOM 事件与自定义事件通信
-- `assemble.js` 把 `h1` 的字形渲染到离屏 canvas 再按 3px 步长采点当目标，粒子从四周缓动飞入；落定即停 `requestAnimationFrame`，粒子长期留在字上（`h1` 仅作读屏用途、视觉上始终隐藏）。`prefers-reduced-motion` 下不跑飞行，粒子直接摆到字形上
+- `assemble.js` 把 `h1` 的字形渲染到离屏 canvas 再按 3px 步长采点当目标，粒子从四周缓动飞入；落定即停 `requestAnimationFrame`，粒子长期留在字上。`h1` 用 `color: transparent` 只是视觉上抹掉（保留给读屏与采样），禁用 JS 时由 `<noscript>` 放回真字；`prefers-reduced-motion` 下不跑飞行，粒子直接摆到字形上
 - Canvas 2D 绘制俄罗斯方块、五子棋棋盘与彩蛋雪花
 - `pi-worker.js` 用 `importScripts` 加载 `gmp-wasm`（GMP/MPFR 的 WASM 绑定），走 MPFR 的 `const_pi`（Brent–Salamin AGM 迭代）+ GMP 的 FFT 大数乘法算 π，比纯 JS `BigInt` 快几十倍；同一 Worker 生命周期内结果缓存，不重算
 - Hash 路由：`#/game`、`#/tools`

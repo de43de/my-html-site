@@ -2,14 +2,8 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
-    <!-- 有 JS 时首屏真字始终不显示（字标由粒子呈现）；粒子层若没起来，下面兜底把真字放出来 -->
-    <script>
-        document.documentElement.classList.add('js');
-        window.setTimeout(function () {
-            var h = document.getElementById('hero');
-            if (h && !h.classList.contains('particles-on')) h.classList.add('text-fallback');
-        }, 9000);
-    </script>
+    <!-- 首屏真字由 CSS 抹掉（color: transparent），字标只由粒子呈现；禁用 JS 时才退回显示真字 -->
+    <noscript><style>.hero-title { color: #141414 !important; }</style></noscript>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="dede 的个人主页" />
     <meta name="theme-color" content="#f7f7f4" />
