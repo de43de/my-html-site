@@ -2,6 +2,14 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
+    <!-- 有 JS 时先藏起首屏真字，避免加载瞬间闪一下黑字；下面的兜底保证脚本出错也还能看到字 -->
+    <script>
+        document.documentElement.classList.add('js');
+        window.setTimeout(function () {
+            var h = document.getElementById('hero');
+            if (h && !h.classList.contains('assembled')) h.classList.add('assembled');
+        }, 9000);
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="dede 的个人主页" />
     <meta name="theme-color" content="#f7f7f4" />

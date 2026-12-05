@@ -16,6 +16,7 @@
 
     var mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (mqReduce.matches) {
+        canvas.style.display = 'none';
         hero.classList.add('assembled');
         return;
     }
@@ -28,6 +29,7 @@
     var MAX = small ? 1600 : 3600;     // 粒子上限
     var FLIGHT = 1050;                 // 单粒子飞行时长
     var STAGGER = 430;                 // 入场错峰窗口
+    var HOLD = 380;                    // 落定后停留多久再交给真字
     var PUSH_R = 130;                  // 指针影响半径
     var PUSH_F = 2.4;                  // 推力
 
@@ -39,6 +41,8 @@
     var gen = 0;                       // 循环代号：旧循环看到一个过期的 gen 就自己退出
     var phase = 'boot';                // boot | assemble | settled
     var t0 = 0;
+    var handedOff = false;             // 是否已经交棒给真字
+    var handoffTimer = 0;
     var pointer = { x: -9999, y: -9999 };
 
     hero.classList.add('assembling');
@@ -196,7 +200,8 @@
             }
             paintAll();
             phase = 'settled';
-            hero.classList.add('assembled');
+            clearTimeout(handoffTimer);
+            handoffTimer = setTimeout(handoff, HOLD);
             return;
         }
         raf = requestAnimationFrame(function (n) { assembleStep(myGen, n); });
@@ -230,8 +235,24 @@
         if (alive) raf = requestAnimationFrame(function () { idleStep(myGen); });
     }
 
+    /* 交棒：粒子停在字上之后，真字淡入、粒子层淡出 */
+    function handoff() {
+        handoffTimer = 0;
+        if (handedOff) return;
+        handedOff = true;
+        hero.classList.add('assembled');
+        canvas.style.transition = 'opacity 0.45s ease';
+        canvas.style.opacity = '0';
+        setTimeout(function () {
+            if (handedOff) {
+                canvas.style.display = 'none';
+                clear();
+            }
+        }, 520);
+    }
+
     function wakeIdle() {
-        if (phase !== 'settled' || raf) return;
+        if (handedOff || phase !== 'settled' || raf) return;
         var myGen = gen;
         raf = requestAnimationFrame(function () { idleStep(myGen); });
     }
@@ -240,6 +261,11 @@
         gen++;                          /* 让所有旧循环失效 */
         var myGen = gen;
         if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        clearTimeout(handoffTimer);
+        handoffTimer = 0;
+        handedOff = false;
+        canvas.style.display = '';
+        canvas.style.opacity = '1';
         t0 = 0;
         measure();
         if (!build()) {                 /* 采样失败就当没有这层，别把字藏起来 */
@@ -281,8 +307,10 @@
         if (!e.matches) return;
         gen++;
         if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        clearTimeout(handoffTimer);
+        handoffTimer = 0;
         clear();
-        hero.classList.remove('assembling');
+        canvas.style.display = 'none';
         hero.classList.add('assembled');
     });
 
