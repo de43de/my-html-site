@@ -110,19 +110,22 @@
             var tjy = t.y + (Math.random() - 0.5) * 1.3;
             var d = Math.sqrt((t.x - cx) * (t.x - cx) + (t.y - cy) * (t.y - cy));
             if (d > maxD) maxD = d;
-            var square = Math.random() < 0.12;
+            var square = Math.random() < 0.1;
+            /* 统一基准半径 + 极小抖动：粒子整体看起来一样大，不抢字的形 */
+            var rBase = small ? 1.6 : 1.3;
+            var r = rBase * (0.94 + Math.random() * 0.12);
             return {
                 tx: tjx, ty: tjy,
                 sx: cx + Math.cos(ang) * rad,
                 sy: cy + Math.sin(ang) * rad,
                 x: tjx, y: tjy,
                 ox: 0, oy: 0,
-                size: square ? 1.5 + Math.random() * 1.3 : 0.85 + Math.random() * 0.85,
+                size: r,
                 square: square,
                 rot: Math.random() * Math.PI,
                 delay: 0,
                 wobble: (Math.random() - 0.5) * 46,
-                alpha: 0.55 + Math.random() * 0.45,
+                alpha: 0.82 + Math.random() * 0.18,
                 dist: d
             };
         });
@@ -141,10 +144,12 @@
         var y = p.y + p.oy;
         ctx.globalAlpha = p.alpha * extraAlpha;
         if (p.square) {
+            /* 方片按等面积折算边长（1.78r），和圆点视觉分量一致，不会显得比旁边重 */
+            var h = p.size * 0.89;
             ctx.save();
             ctx.translate(x, y);
             ctx.rotate(p.rot);
-            ctx.fillRect(-p.size, -p.size, p.size * 2.2, p.size * 2.2);
+            ctx.fillRect(-h, -h, h * 2, h * 2);
             ctx.restore();
         } else {
             ctx.beginPath();
