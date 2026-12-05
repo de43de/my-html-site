@@ -8,6 +8,7 @@
 
 ### 想法流主页
 
+- 首屏进入时，碎片粒子从画面外飞入并聚合成 `dede`，落定后粒子即字标；指针靠近会把粒子推开、再弹簧回位
 - 首屏 + 可滚动的「最近的想法」列表，内容全部由 `js/data.js` 驱动，加内容只改这一个文件
 - 滚动渐入、复制提示、Toast，交互集中在 `js/main.js`
 - 右下角 `43` 按钮触发终端乱码彩蛋（`js/glitch.js`）：无异常遍历的 canvas 雪花，约 4 秒自动收尾，平时 canvas 完全空转
@@ -54,6 +55,7 @@
 ├── js/
 │   ├── data.js         # 站点数据：想法流、社交链接、FAQ、彩蛋文案
 │   ├── main.js         # 主页交互：滚动动效、复制、Toast、hash 路由
+│   ├── assemble.js     # 首屏：粒子聚合成 dede
 │   ├── glitch.js       # 43 彩蛋：乱码雪花
 │   ├── game.js         # 俄罗斯方块 + 小游戏面板调度
 │   ├── game2048.js     # 2048
@@ -86,6 +88,7 @@ npx serve .
 ## 技术要点
 
 - 原生 JS，无打包步骤；每个功能一个 IIFE 模块，靠 DOM 事件与自定义事件通信
+- `assemble.js` 把 `h1` 的字形渲染到离屏 canvas 再按 3px 步长采点当目标，粒子从四周缓动飞入；落定即停 `requestAnimationFrame`，只有指针进首屏才唤醒弹簧循环
 - Canvas 2D 绘制俄罗斯方块、五子棋棋盘与彩蛋雪花
 - `pi-worker.js` 用 `importScripts` 加载 `gmp-wasm`（GMP/MPFR 的 WASM 绑定），走 MPFR 的 `const_pi`（Brent–Salamin AGM 迭代）+ GMP 的 FFT 大数乘法算 π，比纯 JS `BigInt` 快几十倍；同一 Worker 生命周期内结果缓存，不重算
 - Hash 路由：`#/game`、`#/tools`
