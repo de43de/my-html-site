@@ -2,9 +2,9 @@
    首屏入场：碎片 / 粒子聚合成 dede
    - 把 h1 的字形渲染到离屏 canvas，按步长采样成目标点
    - 每个点生成粒子，从画面外围绕飞入、带弧线落位
-   - 落定后粒子即字标（真实文字保留在 DOM 里，只做视觉隐藏，读屏照常）
+   - 落定后粒子就是字标，静态黑字始终不显示（h1 留在 DOM 里给读屏）
    - 指针靠近会推开粒子，阻尼弹簧回位；静止即停循环省电
-   - prefers-reduced-motion：直接显示文字，不跑动画
+   - prefers-reduced-motion：不算动画，粒子直接摆在字形上
    ============================================================ */
 (function () {
     'use strict';
@@ -15,11 +15,6 @@
     if (!hero || !canvas || !title || !canvas.getContext) return;
 
     var mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (mqReduce.matches) {
-        canvas.style.display = 'none';
-        hero.classList.add('assembled');
-        return;
-    }
 
     var ctx = canvas.getContext('2d');
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -29,9 +24,6 @@
     var MAX = small ? 1600 : 3600;     // 粒子上限
     var FLIGHT = 1050;                 // 单粒子飞行时长
     var STAGGER = 430;                 // 入场错峰窗口
-    var HOLD = 380;                    // 落定后停留多久再亮字
-    var TEXT_FADE = 360;               // 真字淡入时长（与 CSS 的 0.35s 对齐）
-    var PARTICLE_FADE = 420;           // 真字亮起后粒子淡出时长
     var PUSH_R = 130;                  // 指针影响半径
     var PUSH_F = 2.4;                  // 推力
 
@@ -43,10 +35,6 @@
     var gen = 0;                       // 循环代号：旧循环看到一个过期的 gen 就自己退出
     var phase = 'boot';                // boot | assemble | settled
     var t0 = 0;
-    var handedOff = false;             // 是否已经开始交棒
-    var handoffTimer = 0;
-    var fadeTimer = 0;
-    var hideTimer = 0;
     var pointer = { x: -9999, y: -9999 };
 
     hero.classList.add('assembling');
@@ -197,18 +185,38 @@
         ctx.globalAlpha = 1;
 
         if (allDone) {
-            /* 补齐到精确落点，避免最后一帧带着缓动残差停在半路 */
-            for (var j = 0; j < particles.length; j++) {
-                particles[j].x = particles[j].tx;
-                particles[j].y = particles[j].ty;
-            }
-            paintAll();
-            phase = 'settled';
-            clearTimeout(handoffTimer);
-            handoffTimer = setTimeout(handoff, HOLD);
+            settle();
             return;
         }
         raf = requestAnimationFrame(function (n) { assembleStep(myGen, n); });
+    }
+
+    /* 落定：粒子精确停在字形上，字标从此由粒子呈现 */
+    function settle() {
+        for (var i = 0; i < particles.length; i++) {
+            var p = particles[i];
+            p.x = p.tx;
+            p.y = p.ty;
+            p.ox = p.oy = p.vx = p.vy = 0;
+        }
+        paintAll();
+        phase = 'settled';
+        hero.classList.add('particles-on');     /* 粒子层已就位，兜底不必再露真字 */
+    }
+
+    /* 静态呈现：减少动效时把粒子直接摆到目标位置，不跑飞行 */
+    function drawStatic() {
+        gen++;
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        canvas.style.transition = '';
+        canvas.style.display = '';
+        canvas.style.opacity = '1';
+        measure();
+        if (!build()) {
+            hero.classList.add('text-fallback');
+            return;
+        }
+        settle();
     }
 
     /* ---------- 落定后：指针推开 + 阻尼弹簧回位 ---------- */
@@ -239,26 +247,9 @@
         if (alive) raf = requestAnimationFrame(function () { idleStep(myGen); });
     }
 
-    /* 交棒：先让真字淡入，等它亮稳了粒子再消失（顺序不能反过来） */
-    function handoff() {
-        handoffTimer = 0;
-        if (handedOff) return;
-        handedOff = true;
-        hero.classList.add('assembled');       /* 真字开始淡入 */
-        fadeTimer = setTimeout(function () {
-            if (!handedOff) return;
-            canvas.style.transition = 'opacity ' + (PARTICLE_FADE / 1000) + 's ease';
-            canvas.style.opacity = '0';        /* 真字亮稳后粒子才开始淡出 */
-            hideTimer = setTimeout(function () {
-                if (!handedOff) return;
-                canvas.style.display = 'none';
-                clear();
-            }, PARTICLE_FADE + 40);
-        }, TEXT_FADE);
-    }
-
+    /* 交棒已完成：粒子长期留在字上，不再有真字/粒子切换 */
     function wakeIdle() {
-        if (handedOff || phase !== 'settled' || raf) return;
+        if (phase !== 'settled' || raf) return;
         var myGen = gen;
         raf = requestAnimationFrame(function () { idleStep(myGen); });
     }
@@ -267,19 +258,13 @@
         gen++;                          /* 让所有旧循环失效 */
         var myGen = gen;
         if (raf) { cancelAnimationFrame(raf); raf = 0; }
-        clearTimeout(handoffTimer);
-        clearTimeout(fadeTimer);
-        clearTimeout(hideTimer);
-        handoffTimer = fadeTimer = hideTimer = 0;
-        handedOff = false;
         canvas.style.transition = '';
         canvas.style.display = '';
         canvas.style.opacity = '1';
         t0 = 0;
         measure();
-        if (!build()) {                 /* 采样失败就当没有这层，别把字藏起来 */
-            hero.classList.remove('assembling');
-            hero.classList.add('assembled');
+        if (!build()) {                 /* 采样失败：交给兜底，把真字放出来 */
+            hero.classList.add('text-fallback');
             return;
         }
         phase = 'assemble';
@@ -306,26 +291,18 @@
         lastW = window.innerWidth;
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(function () {
-            hero.classList.remove('assembled');
-            hero.classList.add('assembling');
-            run();
+            if (mqReduce.matches) { drawStatic(); } else { run(); }
         }, 220);
     }, { passive: true });
 
     mqReduce.addEventListener('change', function (e) {
-        if (!e.matches) return;
-        gen++;
-        if (raf) { cancelAnimationFrame(raf); raf = 0; }
-        clearTimeout(handoffTimer);
-        clearTimeout(fadeTimer);
-        clearTimeout(hideTimer);
-        handoffTimer = fadeTimer = hideTimer = 0;
-        clear();
-        canvas.style.display = 'none';
-        hero.classList.add('assembled');
+        if (e.matches) { drawStatic(); } else { run(); }
     });
 
-    function boot() { run(); }
+    function boot() {
+        if (mqReduce.matches) { drawStatic(); return; }
+        run();
+    }
 
     /* 等字体就位再采样，否则量到的是回退字体的字形 */
     if (document.fonts && document.fonts.ready) {

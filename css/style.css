@@ -128,9 +128,10 @@ a { color: inherit; text-decoration: none; }
 .hero-title {
     transition: opacity 0.35s ease;
 }
-/* 有 JS 时首屏真字先不显示（避免加载瞬间闪一下黑字），聚合成字后再淡入 */
+/* 有 JS 时首屏真字永不显示，字标完全由粒子呈现（h1 留在 DOM 里给读屏） */
 html.js .hero-title { opacity: 0; }
-.hero.assembled .hero-title { opacity: 1; }
+/* 只有粒子层彻底没起来时，才把真字放出来兜底 */
+.hero.text-fallback .hero-title { opacity: 1; }
 /* 聚合期间不上首屏那个入场动画，避免两层淡入打架 */
 .hero.assembling .hero-inner { animation: none; }
 
