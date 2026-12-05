@@ -205,6 +205,85 @@ a { color: inherit; text-decoration: none; }
     word-break: break-word;
 }
 
+/* ---------- 项目栏 ---------- */
+.projects { margin-top: 56px; }
+.proj-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.proj-card {
+    position: relative;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 20px 22px;
+    box-shadow: var(--card-shadow);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+}
+.proj-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+}
+.proj-name {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+.proj-desc {
+    margin-top: 9px;
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: var(--text-2);
+}
+.proj-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 12px;
+    font-size: 12.5px;
+    color: var(--text-3);
+}
+.proj-meta-item { display: inline-flex; align-items: center; gap: 5px; }
+.proj-meta-item i { font-size: 11px; }
+.lang-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+}
+.proj-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+.proj-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    font-size: 12.5px;
+    color: var(--text-2);
+    transition: color 0.25s ease, border-color 0.25s ease;
+}
+.proj-link:hover { color: var(--text-1); border-color: var(--accent); }
+.proj-link i { font-size: 12px; }
+.proj-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 18px;
+    font-size: 13px;
+    color: var(--text-3);
+    transition: color 0.25s ease;
+}
+.proj-more:hover { color: var(--text-1); }
+
 /* ---------- 小游戏入口壳子 ---------- */
 .game-shell {
     display: flex;
@@ -378,6 +457,11 @@ body.forty-three-mode .post-card {
     .stream-head h2 { font-size: 24px; }
     .post-card { padding: 18px 18px; border-radius: 15px; }
     .post-text { font-size: 15px; }
+    .projects { margin-top: 44px; }
+    .proj-card { padding: 17px 18px; border-radius: 15px; }
+    .proj-name { font-size: 15px; }
+    .proj-desc { font-size: 14px; }
+    .proj-meta { gap: 10px; font-size: 12px; }
     .footer { padding: 44px 18px 32px; }
     .social-link { width: 40px; height: 40px; }
 }

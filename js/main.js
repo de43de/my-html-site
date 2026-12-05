@@ -72,6 +72,41 @@
     });
     document.getElementById('streamCount').textContent = D.posts.length + ' 条';
 
+    // ---------- 渲染项目 ----------
+    const projList = document.getElementById('projList');
+    const LANG_COLOR = {
+        JavaScript: '#f1e05a', TypeScript: '#3178c6', Python: '#3572A5',
+        HTML: '#e34c26', CSS: '#563d7c', Rust: '#dea584', Go: '#00ADD8', 'C++': '#f34b7d'
+    };
+    (D.projects || []).forEach(function (pr) {
+        const card = document.createElement('article');
+        card.className = 'proj-card';
+        const dot = LANG_COLOR[pr.lang] || '#9a9a94';
+        const stars = pr.stars > 0
+            ? '<span class="proj-meta-item"><i class="fas fa-star"></i> ' + pr.stars + '</span>'
+            : '';
+        card.innerHTML =
+            '<div class="proj-head"><span class="proj-name">' + escapeHtml(pr.name) + '</span></div>' +
+            '<p class="proj-desc">' + escapeHtml(pr.desc || '') + '</p>' +
+            '<div class="proj-meta">' +
+                '<span class="proj-meta-item"><span class="lang-dot" style="background:' + dot + '"></span>' +
+                    escapeHtml(pr.lang || '') + '</span>' +
+                stars +
+                '<span class="proj-meta-item">更新于 ' + escapeHtml(pr.updated || '') + '</span>' +
+            '</div>' +
+            '<div class="proj-links">' +
+                '<a class="proj-link" href="' + escapeHtml(pr.repo) + '" target="_blank" rel="noopener noreferrer">' +
+                    '<i class="fab fa-github"></i> 仓库</a>' +
+                (pr.demo
+                    ? '<a class="proj-link" href="' + escapeHtml(pr.demo) + '" target="_blank" rel="noopener noreferrer">' +
+                        '<i class="fas fa-arrow-up-right-from-square"></i> 在线预览</a>'
+                    : '') +
+            '</div>';
+        projList.appendChild(card);
+    });
+    const projCount = document.getElementById('projCount');
+    if (projCount) projCount.textContent = (D.projects || []).length + ' 个';
+
     // ---------- 渲染社交链接 ----------
     const socialsEl = document.getElementById('socials');
     D.socials.forEach(function (s) {

@@ -1,5 +1,5 @@
 /* ============================================================
-   站点数据：想法流 / 社交链接 / FAQ / 彩蛋文案
+   站点数据：想法流 / 项目 / 社交链接 / FAQ / 彩蛋文案
    以后更新内容，改这个文件即可
    ============================================================ */
 
@@ -29,6 +29,46 @@ window.SITE_DATA = {
             time: "2026-10-08",
             tag: "科技",
             text: "AI 写代码越来越顺手，但审美这件事，还是得自己把关。"
+        }
+    ],
+
+    /* 项目（跟着 GitHub 走：名称/描述/语言/更新日期手动同步，链接可直接点） */
+    projects: [
+        {
+            name: "atlas-workshop",
+            desc: "Atlas Studio · 仿 Photoshop 工作区的多图层世界地图编辑器：图层树、画笔、导出，纯原生 JS + Canvas。",
+            lang: "JavaScript",
+            stars: 0,
+            updated: "2026-12-05",
+            repo: "https://github.com/de43de/atlas-workshop",
+            demo: "https://de43de.github.io/atlas-workshop/"
+        },
+        {
+            name: "ai-trpg",
+            desc: "本地单机 AI 跑团：AI 当 KP 兼同伴，选个团本就能跑，含 CoC 7 版角色卡、检定、线索板与团记导出。",
+            lang: "JavaScript",
+            stars: 0,
+            updated: "2026-12-05",
+            repo: "https://github.com/de43de/ai-trpg",
+            demo: ""
+        },
+        {
+            name: "gal-story-bridge",
+            desc: "把聊天记录变成 LetsGal Studio 的剧情树，只产结构不碰素材；DSH 插件 + CLI 两种用法。",
+            lang: "JavaScript",
+            stars: 1,
+            updated: "2026-12-05",
+            repo: "https://github.com/de43de/gal-story-bridge",
+            demo: ""
+        },
+        {
+            name: "my-html-site",
+            desc: "你正在看的这一页：无框架无构建的静态主页，带 8 个小游戏、一个工具箱和一颗 43 彩蛋。",
+            lang: "JavaScript",
+            stars: 0,
+            updated: "2026-12-05",
+            repo: "https://github.com/de43de/my-html-site",
+            demo: ""
         }
     ],
 
