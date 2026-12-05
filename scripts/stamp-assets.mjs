@@ -11,9 +11,10 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 
-const root = process.cwd();
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const HTML_FILES = ['index.html', path.join('world', 'index.html')];
 const REF = /(\b(?:src|href))="((?:js|css)\/[^"?#]+)(?:\?v=[0-9a-f]+)?"/g;
 
