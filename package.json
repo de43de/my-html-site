@@ -2,8 +2,10 @@
     "name": "my-html-site",
     "version": "1.0.0",
     "private": true,
-    "description": "静态个人主页：粒子字标 / 想法流 / 小游戏 / 工具箱 / 项目抽屉",
+    "description": "静态个人主页：粒子字标 / 想法流 / 小游戏 / 工具箱 / 项目卡片",
     "scripts": {
-        "projects": "node scripts/fetch-projects.mjs"
+        "projects": "node scripts/fetch-projects.mjs",
+        "stamp": "node scripts/stamp-assets.mjs",
+        "build": "node scripts/fetch-projects.mjs && node scripts/stamp-assets.mjs"
     }
 }
