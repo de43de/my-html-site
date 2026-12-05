@@ -37,18 +37,6 @@
         </div>
         <div class="post-list" id="postList"></div>
 
-        <!-- 项目栏 -->
-        <section class="projects" id="projects" aria-labelledby="projHead">
-            <div class="stream-head">
-                <h2 id="projHead">在做的东西</h2>
-                <span class="stream-count" id="projCount"></span>
-            </div>
-            <div class="proj-list" id="projList"></div>
-            <a class="proj-more" href="https://github.com/de43de" target="_blank" rel="noopener noreferrer">
-                <i class="fab fa-github"></i> 全部在 GitHub 上
-            </a>
-        </section>
-
         <!-- 小游戏入口 -->
         <a class="game-shell" id="gameShell" href="#/game" aria-label="小游戏">
             <i class="fas fa-gamepad"></i> 小游戏
@@ -57,6 +45,11 @@
         <!-- 实用小工具入口 -->
         <a class="game-shell" id="toolsEntry" href="#/tools" aria-label="实用小工具">
             <i class="fas fa-wrench"></i> 实用工具 <span class="game-tag">工具箱</span>
+        </a>
+
+        <!-- 项目抽屉入口 -->
+        <a class="game-shell" id="projEntry" href="#/projects" aria-label="GitHub 项目">
+            <i class="fab fa-github"></i> 项目 <span class="game-tag" id="projTag">GitHub</span>
         </a>
 
         <!-- 世界观入口壳子 -->
@@ -81,6 +74,26 @@
 
     <!-- Toast -->
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <!-- 项目抽屉（入口 #/projects） -->
+    <div class="drawer-view" id="projView" aria-hidden="true">
+        <div class="drawer-backdrop" id="projBackdrop"></div>
+        <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="projDrawerTitle">
+            <div class="drawer-head">
+                <span class="drawer-title" id="projDrawerTitle">
+                    <i class="fab fa-github"></i> 在做的东西
+                    <span class="drawer-count" id="projCount"></span>
+                </span>
+                <button class="drawer-close" id="projClose" aria-label="关闭">×</button>
+            </div>
+            <div class="drawer-body">
+                <div class="proj-list" id="projList"></div>
+                <a class="proj-more" href="https://github.com/de43de" target="_blank" rel="noopener noreferrer">
+                    <i class="fab fa-github"></i> 全部在 GitHub 上
+                </a>
+            </div>
+        </aside>
+    </div>
 
     <!-- 实用工具面板 -->
     <div class="tools-view" id="toolsView" aria-hidden="true">
@@ -325,9 +338,11 @@
     </div>
 
     <script src="js/data.js"></script>
+    <script src="js/projects.generated.js"></script>
     <script src="js/glitch.js"></script>
     <script src="js/assemble.js"></script>
     <script src="js/main.js"></script>
+    <script src="js/projects.js"></script>
     <script src="js/tools.js"></script>
     <script src="js/game.js"></script>
     <script src="js/gomoku.js"></script>

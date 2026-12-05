@@ -42,6 +42,12 @@
 | 43 编码 | 站点专属编码：纯 4 / 3 字节流，字节间用竖线分隔 |
 | π 搜索 | 现场计算 π 的前 1 亿位并在其中检索数字串，返回小数点后位置（从 1 起） |
 
+### 项目抽屉（入口 `#/projects`）
+
+右侧抽屉，列出我的 GitHub 仓库：仓库名、简介、语言色点、星标、更新日期，以及「仓库 / 在线预览」两个入口；点遮罩、按 Esc 或右上角 × 都能关，打开时锁住页面滚动。
+
+列表**不是手写**的，由 `scripts/fetch-projects.mjs` 调 GitHub API 生成到 `js/projects.generated.js`，详见下方「项目列表的构建」。
+
 ### 世界观
 
 `world/index.html` 是独立一页，铜金色齿轮质感的世界观设定页，目前标注「构建中」。
@@ -50,11 +56,16 @@
 
 ```
 .
-├── index.html          # 主页：想法流 / 小游戏 / 工具箱 / 彩蛋
+├── index.html          # 主页：想法流 / 小游戏 / 工具箱 / 项目抽屉 / 彩蛋
+├── package.json        # 只用来跑 `npm run projects`，无任何依赖
 ├── css/
-│   └── style.css       # 全站样式（含小游戏与工具箱面板）
+│   └── style.css       # 全站样式（含各面板与项目抽屉）
+├── scripts/
+│   └── fetch-projects.mjs  # 拉 GitHub 仓库列表，生成项目数据
 ├── js/
-│   ├── data.js         # 站点数据：想法流、项目、社交链接、FAQ、彩蛋文案
+│   ├── data.js         # 站点数据：想法流、社交链接、FAQ、彩蛋文案
+│   ├── projects.generated.js # 自动生成：项目列表（勿手改）
+│   ├── projects.js     # 项目抽屉：渲染 + #/projects 路由
 │   ├── main.js         # 主页交互：滚动动效、复制、Toast、hash 路由
 │   ├── assemble.js     # 首屏：粒子聚合成 dede
 │   ├── glitch.js       # 43 彩蛋：乱码雪花
@@ -86,18 +97,34 @@ npx serve .
 
 然后访问 <http://localhost:8000>。
 
+## 项目列表的构建
+
+站点是静态的，但项目列表**由脚本生成**，不在页面里手写：
+
+```bash
+npm run projects
+# 等价于 node scripts/fetch-projects.mjs
+```
+
+它调 `https://api.github.com/users/<user>/repos`，把结果写进 `js/projects.generated.js`（`window.GITHUB_PROJECTS`）。
+生成文件已随仓库提交，**不跑构建也能正常打开页面**；只有想刷新项目列表时才需要执行。
+
+- 想改某个仓库在站内显示的中文简介：改脚本顶部的 `DESC_OVERRIDES`，再重跑
+- 想换用户：`node scripts/fetch-projects.mjs someuser`，或设 `GITHUB_USER`
+- 匿名调 API 上限 60 次/小时，需要频繁生成时设 `GITHUB_TOKEN`（5000 次/小时）
+
 ## 技术要点
 
-- 原生 JS，无打包步骤；每个功能一个 IIFE 模块，靠 DOM 事件与自定义事件通信
+- 原生 JS，无打包器；每个功能一个 IIFE 模块，靠 DOM 事件与自定义事件通信（项目列表走脚本生成数据，不参与打包）
 - `assemble.js` 把 `h1` 的字形渲染到离屏 canvas 再按 3px 步长采点当目标，粒子从四周缓动飞入；落定即停 `requestAnimationFrame`，粒子长期留在字上。`h1` 用 `color: transparent` 只是视觉上抹掉（保留给读屏与采样），禁用 JS 时由 `<noscript>` 放回真字；`prefers-reduced-motion` 下不跑飞行，粒子直接摆到字形上
 - Canvas 2D 绘制俄罗斯方块、五子棋棋盘与彩蛋雪花
 - `pi-worker.js` 用 `importScripts` 加载 `gmp-wasm`（GMP/MPFR 的 WASM 绑定），走 MPFR 的 `const_pi`（Brent–Salamin AGM 迭代）+ GMP 的 FFT 大数乘法算 π，比纯 JS `BigInt` 快几十倍；同一 Worker 生命周期内结果缓存，不重算
-- Hash 路由：`#/game`、`#/tools`
+- Hash 路由：`#/game`、`#/tools`、`#/projects`（关闭用 `history.replaceState` 清 hash，避免浏览器跳回顶部）
 - 移动端适配：`viewport-fit=cover`、触控操作区、按 UA / 视口宽度降级特效
 
 ## 外部依赖
 
-站点本身零构建，运行时仅用到两处外部服务：
+运行时不请求任何自有后端，只用两处外部服务（构建期另有 GitHub API）：
 
 | 用途 | 地址 |
 |---|---|

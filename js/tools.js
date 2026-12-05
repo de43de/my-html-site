@@ -511,7 +511,7 @@
     const glitchCanvas = document.getElementById('glitchCanvas');
     function applyRoute() {
         const open = location.hash === '#/tools';
-        const anyOverlay = location.hash === '#/tools' || location.hash === '#/game';
+        const anyOverlay = location.hash === '#/tools' || location.hash === '#/game' || location.hash === '#/projects';
         view.classList.toggle('open', open);
         document.body.style.overflow = anyOverlay ? 'hidden' : '';
         // 打开面板时隐藏终端乱码层，避免乱码透过毛玻璃遮罩透出（工具/游戏共用）

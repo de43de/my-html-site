@@ -278,7 +278,7 @@
     const gameSections = document.querySelectorAll('.game-section');
 
     function isOverlay() {
-        return location.hash === '#/tools' || location.hash === '#/game';
+        return location.hash === '#/tools' || location.hash === '#/game' || location.hash === '#/projects';
     }
 
     // 切换到指定游戏：按 data-game 与 section-<name> 自动匹配，加法新游戏无需改这里
