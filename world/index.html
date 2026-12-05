@@ -204,6 +204,60 @@
             opacity: .6;
         }
 
+        /* ---------- 资料库入口 ---------- */
+        .wiki-cta-row { text-align: center; margin: 6px 0 30px; }
+        .wiki-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 30px;
+            border: 1px solid var(--brass);
+            outline: 1px solid rgba(192, 138, 62, .18);
+            outline-offset: 3px;
+            background: linear-gradient(180deg, rgba(192, 138, 62, .22), rgba(192, 138, 62, .07));
+            color: var(--brass-2);
+            font-size: 15px;
+            letter-spacing: .16em;
+            text-decoration: none;
+            border-radius: 2px;
+            transition: background .25s ease, outline-offset .25s ease;
+        }
+        .wiki-cta svg { width: 20px; height: 20px; color: var(--brass); }
+        .wiki-cta:hover {
+            background: linear-gradient(180deg, rgba(192, 138, 62, .34), rgba(192, 138, 62, .12));
+            outline-offset: 5px;
+        }
+        .wiki-cta-note {
+            margin-top: 13px;
+            font-size: 12px;
+            letter-spacing: .08em;
+            color: var(--ink-2);
+            opacity: .75;
+        }
+        .wiki-cta-note kbd {
+            padding: 1px 6px;
+            border: 1px solid var(--line);
+            border-radius: 3px;
+            font-size: 11px;
+        }
+        .slot-links {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 16px;
+        }
+        .slot-links a {
+            width: fit-content;
+            font-size: 13.5px;
+            letter-spacing: .04em;
+            color: var(--ink-2);
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+            transition: color .2s ease, border-color .2s ease;
+        }
+        .slot-links a:hover { color: var(--brass-2); border-bottom-color: rgba(226, 184, 102, .5); }
+        .slot-links a.sub { padding-left: 12px; font-size: 12.5px; opacity: .86; }
+        .slot-meta { font-size: 12px; line-height: 1.75; color: var(--ink-2); opacity: .72; }
         /* ---------- 返回按钮 ---------- */
         .back-row { margin-top: 44px; text-align: center; }
         .back-btn {
@@ -294,11 +348,19 @@
             <svg viewBox="0 0 200 200" aria-hidden="true"><use href="#gear"/></svg>
         </div>
 
-        <!-- 设定主体（待填） -->
+        <!-- 资料库门户 -->
         <main class="stream">
             <div class="stream-head">
-                <h2>设定施工中</h2>
-                <span class="stream-note">内容待填</span>
+                <h2>资料库</h2>
+                <span class="stream-note">四向大陆 · 锚点约 520—530 年</span>
+            </div>
+
+            <div class="wiki-cta-row">
+                <a class="wiki-cta" href="wiki/index.html">
+                    <svg viewBox="0 0 200 200" aria-hidden="true"><use href="#gear"/></svg>
+                    进入世界观资料库
+                </a>
+                <p class="wiki-cta-note">9 页 · 81 条目 · 全文搜索（按 <kbd>/</kbd> 聚焦）</p>
             </div>
 
             <div class="world-grid">
@@ -306,41 +368,55 @@
                     <div class="slot-head">
                         <span class="slot-no">I</span>
                         <div>
-                            <div class="slot-title">地理</div>
-                            <div class="slot-en">Geography</div>
+                            <div class="slot-title">卷首</div>
+                            <div class="slot-en">Overview</div>
                         </div>
                     </div>
-                    <div class="slot-hint">待填</div>
+                    <div class="slot-links">
+                        <a href="wiki/index.html">总览</a>
+                        <a href="wiki/entries.html">条目索引</a>
+                    </div>
                 </div>
                 <div class="world-slot">
                     <div class="slot-head">
                         <span class="slot-no">II</span>
                         <div>
-                            <div class="slot-title">历史</div>
-                            <div class="slot-en">History</div>
+                            <div class="slot-title">国别</div>
+                            <div class="slot-en">Nations</div>
                         </div>
                     </div>
-                    <div class="slot-hint">待填</div>
+                    <div class="slot-links">
+                        <a href="wiki/changlu.html">长陆帝国</a>
+                        <a href="wiki/beimo.html">北漠（溯国）</a>
+                    </div>
                 </div>
                 <div class="world-slot">
                     <div class="slot-head">
                         <span class="slot-no">III</span>
                         <div>
-                            <div class="slot-title">国家</div>
-                            <div class="slot-en">Nations</div>
+                            <div class="slot-title">跨域体系</div>
+                            <div class="slot-en">Cosmology</div>
                         </div>
                     </div>
-                    <div class="slot-hint">待填</div>
+                    <div class="slot-links">
+                        <a href="wiki/religion.html">宗教体系 · 总纲</a>
+                        <a class="sub" href="wiki/yuanling.html">元灵教</a>
+                        <a class="sub" href="wiki/taiyi.html">太一教</a>
+                        <a class="sub" href="wiki/yuheng.html">宇衡派</a>
+                        <a class="sub" href="wiki/heguang.html">和光派</a>
+                    </div>
                 </div>
                 <div class="world-slot">
                     <div class="slot-head">
                         <span class="slot-no">IV</span>
                         <div>
-                            <div class="slot-title">技术</div>
-                            <div class="slot-en">Technology</div>
+                            <div class="slot-title">锚点</div>
+                            <div class="slot-en">Timeline</div>
                         </div>
                     </div>
-                    <div class="slot-hint">待填</div>
+                    <div class="slot-links">
+                        <span class="slot-meta">约公元 520—530 年，临时锚点，正式版待替换世界内历法。旧版「四向大陆-设定集」按公元 150 年锚点，两版不混用。</span>
+                    </div>
                 </div>
             </div>
 

@@ -308,13 +308,31 @@
         switchGame(tab.getAttribute('data-game'));
     });
 
+    /* 标题粒子层（惰性创建，只在这里持有一份） */
+    let titlePT = null;
+    let closing = false;
+    function titleParticles() {
+        if (!titlePT && window.particleTitleFor) {
+            titlePT = window.particleTitleFor('.game-title', { maxParticles: 1200, flight: 780, stagger: 260, mode: 'handoff' });
+        }
+        return titlePT;
+    }
+
     function closeGame() {
         // 用 replaceState 去掉 hash：不触发浏览器「跳到锚点/顶部」的默认滚动，
         // 也不像 location.hash='' 那样把页面拽回最上面；且不会新增历史记录。
-        if (location.hash === '#/game') {
+        if (location.hash !== '#/game' || closing) return;
+        closing = true;
+        view.classList.add('is-closing');
+        const pt = titleParticles();
+        if (pt) pt.disperse();
+        // 等淡出 + 粒子散开跑完再真正隐藏，否则面板会「啪」地消失
+        window.setTimeout(function () {
             history.replaceState(null, '', location.pathname + location.search);
             applyRoute(); // replaceState 不触发 hashchange，手动同步面板状态
-        }
+            view.classList.remove('is-closing');
+            closing = false;
+        }, 320);
     }
     function applyRoute() {
         const open = location.hash === '#/game';
@@ -329,6 +347,8 @@
         } else {
             running = false;                            // 关闭面板即暂停
         }
+        const pt = titleParticles();
+        if (pt) { if (open) pt.play(); else pt.disperse(); }
         // 通知 gomoku 当前面板开关状态
         window.dispatchEvent(new CustomEvent('games-panel', {
             detail: {

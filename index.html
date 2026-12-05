@@ -9,8 +9,11 @@
     <meta name="theme-color" content="#f7f7f4" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%23f7f7f4'/><text x='32' y='47' text-anchor='middle' font-family='Georgia, Times New Roman, serif' font-size='44' font-weight='700' fill='%23141414'>43</text></svg>" />
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-    <link rel="stylesheet" href="css/style.css?v=7438a1e0" />
+    <!-- Font Awesome 异步加载：CDN 挂住时不会卡住后面的 <script>（浏览器会等前面的样式表） -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+          media="print" onload="this.media='all'" crossorigin />
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" /></noscript>
+    <link rel="stylesheet" href="css/style.css?v=b6cc9cde" />
     <title>dede</title>
 </head>
 <body>
@@ -53,8 +56,8 @@
         </a>
 
         <!-- 世界观入口壳子 -->
-        <a class="game-shell" id="worldEntry" href="world/index.html" aria-label="世界观（构建中）">
-            <i class="fas fa-globe"></i> 世界观 <span class="game-tag">构建中</span>
+        <a class="game-shell" id="worldEntry" href="world/index.html" aria-label="世界观资料库">
+            <i class="fas fa-globe"></i> 世界观 <span class="game-tag">资料库</span>
         </a>
     </main>
 
@@ -70,6 +73,9 @@
         </div>
         <!-- 43 彩蛋 -->
         <div class="easter-egg" id="easterEgg" role="button" aria-label="点击切换 43 彩蛋模式"></div>
+
+        <!-- 版本号：1.1.0 由 npm run build 从 package.json 注入 -->
+        <div class="site-version" id="siteVersion">v1.1.0</div>
     </footer>
 
     <!-- Toast -->
@@ -80,8 +86,9 @@
         <div class="cardstage-backdrop" id="projBackdrop"></div>
         <div class="cardstage-head">
             <span class="cardstage-title">
-                <i class="fab fa-github"></i> 在做的东西
+                <i class="fab fa-github"></i> <span class="pt-label">在做的东西</span>
                 <span class="cardstage-count" id="projCount"></span>
+                <canvas class="pt-canvas" aria-hidden="true"></canvas>
             </span>
             <button class="drawer-close" id="projClose" aria-label="关闭">×</button>
         </div>
@@ -93,7 +100,7 @@
     <div class="tools-view" id="toolsView" aria-hidden="true">
         <div class="tools-panel">
             <div class="tools-head">
-                <span class="tools-title"><i class="fas fa-wrench"></i> 实用工具</span>
+                <span class="tools-title"><i class="fas fa-wrench"></i> <span class="pt-label">实用工具</span><canvas class="pt-canvas" aria-hidden="true"></canvas></span>
                 <button class="tools-close" id="toolsClose" aria-label="关闭">×</button>
             </div>
             <div class="tools-main">
@@ -107,7 +114,7 @@
     <div class="game-view" id="gameView" aria-hidden="true">
         <div class="game-panel">
             <div class="game-head">
-                <span class="game-title"><i class="fas fa-gamepad"></i> 小游戏</span>
+                <span class="game-title"><i class="fas fa-gamepad"></i> <span class="pt-label">小游戏</span><canvas class="pt-canvas" aria-hidden="true"></canvas></span>
                 <button class="game-close" id="gameClose" aria-label="关闭">×</button>
             </div>
             <div class="game-body">
@@ -331,14 +338,15 @@
         </div>
     </div>
 
-    <script src="js/data.js?v=3353f60f"></script>
-    <script src="js/projects.generated.js?v=5c73d449"></script>
+    <script src="js/data.js?v=d424d097"></script>
+    <script src="js/projects.generated.js?v=3f089b8d"></script>
     <script src="js/glitch.js?v=4f2fdf79"></script>
-    <script src="js/assemble.js?v=7d9b23fe"></script>
+    <script src="js/particle-title.js?v=866082b9"></script>
+    <script src="js/assemble.js?v=e3979542"></script>
     <script src="js/main.js?v=fd528866"></script>
-    <script src="js/projects.js?v=42cbca35"></script>
-    <script src="js/tools.js?v=4ce9cf3f"></script>
-    <script src="js/game.js?v=f62dd56c"></script>
+    <script src="js/projects.js?v=4caa912a"></script>
+    <script src="js/tools.js?v=91796fd8"></script>
+    <script src="js/game.js?v=3004a083"></script>
     <script src="js/gomoku.js?v=ad6a04ee"></script>
     <script src="js/minesweeper.js?v=1edc280f"></script>
     <script src="js/slidingpuzzle.js?v=81ace497"></script>

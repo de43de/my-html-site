@@ -43,6 +43,10 @@
 | 43 编码 | 站点专属编码：纯 4 / 3 字节流，字节间用竖线分隔 |
 | π 搜索 | 现场计算 π 的前 1 亿位并在其中检索数字串，返回小数点后位置（从 1 起） |
 
+### 面板入场：粒子汇聚 + 淡入淡出
+
+三个面板（小游戏 / 实用工具 / 项目）打开时，标题由粒子从四周汇聚而成，落定后 0.26s 交给清晰的真字；关闭时文字反过来碎成粒子飞散、面板同步淡出 0.26s，320ms 后才真正隐藏。粒子始终只是转场动画，不接管标题文字。引擎在 `js/particle-title.js`，详见「技术要点」。
+
 ### 项目卡片（入口 `#/projects`）
 
 按《杀戮尖塔》手牌的思路做的：每个 GitHub 仓库是一张卡，在屏幕底部扇形展开、互相叠压。
@@ -59,7 +63,15 @@
 
 ### 世界观
 
-`world/index.html` 是独立一页，铜金色齿轮质感的世界观设定页，目前标注「构建中」。
+`world/index.html` 是铜金色齿轮质感的门户页，把资料库分四块摊开：卷首（总览 / 条目索引）、国别（长陆帝国 / 北漠·溯国）、跨域体系（宗教总纲 + 四派）、时间锚点（约公元 520—530 年，临时锚点）。
+
+正文在 `world/wiki/`：一套**由 Markdown 生成**的静态 wiki，9 页 81 个条目，带左栏导航、全文搜索（`/` 聚焦）、右栏页内目录与交叉链接。源稿在 `world/src/`，产物不要手改：
+
+```python
+python world/wiki/_build.py    # 输出 broken links: 0 即正常
+```
+
+脚本路径全部相对自身（源稿 `../src`、产物 `wiki/`），也可以用 `WORLD_SRC` / `WORLD_OUT` 覆盖。`npm run build` 会顺带给 wiki 的 `assets/*` 打缓存指纹。
 
 ## 目录结构
 
@@ -77,7 +89,8 @@
 │   ├── projects.generated.js # 自动生成：项目列表（勿手改）
 │   ├── projects.js     # 项目卡片：扇形手牌 + 悬停抬起 + 拖动
 │   ├── main.js         # 主页交互：滚动动效、复制、Toast、hash 路由
-│   ├── assemble.js     # 首屏：粒子聚合成 dede
+│   ├── particle-title.js # 粒子标题引擎（首屏 + 三个面板标题共用）
+│   ├── assemble.js     # 首屏：调用引擎把 dede 聚合成字标
 │   ├── glitch.js       # 43 彩蛋：乱码雪花
 │   ├── game.js         # 俄罗斯方块 + 小游戏面板调度
 │   ├── game2048.js     # 2048
@@ -92,7 +105,11 @@
 │   └── vendor/
 │       └── gmp-wasm.min.js  # GMP/MPFR 的 WebAssembly 绑定
 └── world/
-    └── index.html      # 世界观设定页
+    ├── index.html      # 世界观门户（齿轮质感，指向资料库各卷）
+    ├── src/            # 资料库源稿（Markdown，重建用）
+    │   ├── README.md
+    │   ├── 长陆帝国/ 北漠/ 宗教体系/
+    └── wiki/           # 生成的静态 wiki（勿手改）+ _build.py + assets/
 ```
 
 ## 本地运行
@@ -127,10 +144,14 @@ npm run stamp      # 只重新打资源指纹（node scripts/stamp-assets.mjs）
 ## 技术要点
 
 - 原生 JS，无打包器；每个功能一个 IIFE 模块，靠 DOM 事件与自定义事件通信（项目列表走脚本生成数据，不参与打包）
-- `assemble.js` 把 `h1` 的字形渲染到离屏 canvas 再按 3px 步长采点当目标，粒子从四周缓动飞入；落定即停 `requestAnimationFrame`，粒子长期留在字上。`h1` 用 `color: transparent` 只是视觉上抹掉（保留给读屏与采样），禁用 JS 时由 `<noscript>` 放回真字；`prefers-reduced-motion` 下不跑飞行，粒子直接摆到字形上
+- `js/particle-title.js` 是粒子标题引擎：把一段文字渲染到离屏 canvas，按字号等比采样成点阵，粒子从四周缓动飞入（`play()`），也能散开（`disperse()`）。首屏 `dede` 与三个面板标题共用它，参数只有 `density / maxParticles / flight / stagger / mode`
+- 首屏用 `mode: 'stay'`——落定后粒子就是字标（你要的效果）；面板标题用 `mode: 'handoff'`——粒子只做转场：汇聚完成 0.26s 后淡出、交给清晰真字，关闭时真字再碎成粒子飞散，20px 小字不会被点阵糊掉
+- `assemble.js` 只是首屏引导层：`h1` 用 `color: transparent` 视觉抹掉（保留给读屏与采样），禁用 JS 时由 `<noscript>` 放回真字；`prefers-reduced-motion` 下不跑飞行，粒子直接摆到字形上
 - Canvas 2D 绘制俄罗斯方块、五子棋棋盘与彩蛋雪花
 - `pi-worker.js` 用 `importScripts` 加载 `gmp-wasm`（GMP/MPFR 的 WASM 绑定），走 MPFR 的 `const_pi`（Brent–Salamin AGM 迭代）+ GMP 的 FFT 大数乘法算 π，比纯 JS `BigInt` 快几十倍；同一 Worker 生命周期内结果缓存，不重算
-- Hash 路由：`#/game`、`#/tools`、`#/projects`（关闭用 `history.replaceState` 清 hash，避免浏览器跳回顶部）
+- Hash 路由：`#/game`、`#/tools`、`#/projects`（关闭时先播 0.26s 淡出 + 粒子散开，再 `history.replaceState` 清 hash，避免浏览器跳回顶部）
+- 页脚最下面是版本号 `v1.1.0`，值来自 `package.json`：HTML 里写 `__VERSION__` 占位符，`npm run build` 时由 `scripts/stamp-assets.mjs` 注入，不用两处手改
+- Font Awesome 的 CSS 用 `media="print" onload="this.media='all'"` 异步加载：CDN 挂住时不会卡死后面的 `<script>`（浏览器执行脚本前会等前面未完成的样式表，整页会停在 loading）
 - 移动端适配：`viewport-fit=cover`、触控操作区、按 UA / 视口宽度降级特效
 
 ## 外部依赖

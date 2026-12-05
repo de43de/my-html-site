@@ -359,6 +359,16 @@
     // ---------- 路由 ----------
     const glitchCanvas = document.getElementById('glitchCanvas');
 
+    /* 标题粒子层（惰性创建） */
+    let titlePT = null;
+    let closing = false;
+    function titleParticles() {
+        if (!titlePT && window.particleTitleFor) {
+            titlePT = window.particleTitleFor('.cardstage-title', { maxParticles: 1600, flight: 780, stagger: 260, mode: 'handoff' });
+        }
+        return titlePT;
+    }
+
     function applyRoute() {
         const open = location.hash === '#/projects';
         const anyOverlay = open || location.hash === '#/tools' || location.hash === '#/game';
@@ -373,12 +383,22 @@
             render();
             refreshChrome();
         }
+        const pt = titleParticles();
+        if (pt) { if (open) pt.play(); else pt.disperse(); }
     }
 
     function closePanel() {
-        if (location.hash !== '#/projects') return;
-        history.replaceState(null, '', location.pathname + location.search);
-        applyRoute();
+        if (location.hash !== '#/projects' || closing) return;
+        closing = true;
+        view.classList.add('is-closing');
+        const pt = titleParticles();
+        if (pt) pt.disperse();
+        window.setTimeout(function () {
+            history.replaceState(null, '', location.pathname + location.search);
+            applyRoute();
+            view.classList.remove('is-closing');
+            closing = false;
+        }, 320);
     }
 
     window.addEventListener('hashchange', applyRoute);

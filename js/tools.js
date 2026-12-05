@@ -509,6 +509,17 @@
 
     // ---------- 路由 ----------
     const glitchCanvas = document.getElementById('glitchCanvas');
+
+    /* 标题粒子层（惰性创建，只在这里持有一份） */
+    let titlePT = null;
+    let closing = false;
+    function titleParticles() {
+        if (!titlePT && window.particleTitleFor) {
+            titlePT = window.particleTitleFor('.tools-title', { maxParticles: 1400, flight: 780, stagger: 260, mode: 'handoff' });
+        }
+        return titlePT;
+    }
+
     function applyRoute() {
         const open = location.hash === '#/tools';
         const anyOverlay = location.hash === '#/tools' || location.hash === '#/game' || location.hash === '#/projects';
@@ -517,15 +528,25 @@
         // 打开面板时隐藏终端乱码层，避免乱码透过毛玻璃遮罩透出（工具/游戏共用）
         if (glitchCanvas) glitchCanvas.style.display = anyOverlay ? 'none' : '';
         if (open) ensureActive();
+        const pt = titleParticles();
+        if (pt) { if (open) pt.play(); else pt.disperse(); }
     }
     window.addEventListener('hashchange', applyRoute);
 
     function closeTools() {
         // 用 replaceState 去掉 hash，避免浏览器默认滚动回顶部
-        if (location.hash === '#/tools') {
+        if (location.hash !== '#/tools' || closing) return;
+        closing = true;
+        view.classList.add('is-closing');
+        const pt = titleParticles();
+        if (pt) pt.disperse();
+        // 等淡出与粒子散开跑完再隐藏，否则面板会「啪」地消失
+        window.setTimeout(function () {
             history.replaceState(null, '', location.pathname + location.search);
             applyRoute(); // replaceState 不触发 hashchange，手动同步面板状态
-        }
+            view.classList.remove('is-closing');
+            closing = false;
+        }, 320);
     }
     document.getElementById('toolsClose').addEventListener('click', closeTools);
     window.addEventListener('keydown', function (e) {

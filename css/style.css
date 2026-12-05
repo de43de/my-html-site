@@ -490,6 +490,16 @@ a { color: inherit; text-decoration: none; }
 }
 
 .copyright { font-size: 13px; margin-top: 4px; }
+/* 版本号：整页最下面，最弱的一层信息 */
+.site-version {
+    margin-top: 16px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--text-3);
+    opacity: 0.72;
+    user-select: text;
+}
 .beian { font-size: 12px; margin-top: 8px; }
 .beian a { color: var(--text-3); }
 .beian a:hover { color: var(--accent); }
@@ -550,12 +560,53 @@ body.forty-three-mode .post-card {
     border-color: rgba(255, 221, 68, 0.5) !important;
 }
 
+/* ---------- 粒子标题（js/particle-title.js） ---------- */
+/* 面板标题容器变成画布盒子；canvas 只覆盖标题那一小块 */
+.tools-title, .game-title, .cardstage-title { position: relative; }
+.pt-canvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: block;
+    pointer-events: none;
+    z-index: 1;
+}
+.pt-label { position: relative; z-index: 2; }
+/* 粒子接管期间把真字抹成透明（保留在 DOM 里给读屏） */
+.pt-on .pt-label { color: transparent; text-shadow: none; }
+/* 落定后交棒：点阵淡出、文字即刻清晰（面板标题用这种模式，20px 点阵太糊） */
+.pt-handoff .pt-canvas { opacity: 0; transition: opacity 0.26s ease; }
+/* 采样失败时退回真字，绝不留空白标题 */
+.pt-fallback .pt-label { color: inherit !important; text-shadow: none; }
+.hero.pt-fallback .hero-title { color: var(--text-1); }
+
+/* ---------- 面板淡入 / 淡出 ---------- */
+@keyframes panelIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+}
+@keyframes panelOut {
+    to { opacity: 0; transform: translateY(4px); }
+}
+.tools-view.open .tools-panel,
+.game-view.open .game-panel {
+    animation: panelIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+}
+/* 关闭时盖掉入场动画（选择器权重相同、位置在后） */
+.tools-view.is-closing .tools-panel,
+.game-view.is-closing .game-panel {
+    animation: panelOut 0.26s ease forwards;
+}
+.cardstage.is-closing { opacity: 0; }
+
 /* ---------- 动效降级 ---------- */
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .hero-inner { animation: none; }
     .hero-title, .hero-sub { transition: none; }
     .post-card { transition: opacity 0.3s ease; transform: none; }
+    .tools-panel, .game-panel, .cardstage { animation: none !important; }
+    .pt-handoff .pt-canvas { transition: none; }
 }
 
 /* ---------- 响应式 ---------- */
