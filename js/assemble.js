@@ -18,10 +18,9 @@
 
     var ctx = canvas.getContext('2d');
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var small = window.matchMedia('(hover: none)').matches || window.innerWidth < 640;
-
-    var STEP = small ? 4 : 3;          // 采样步长（CSS px）
-    var MAX = small ? 1600 : 3600;     // 粒子上限
+    var DENSITY = 0.021;               // 采样步长 = 字号 × 该系数（150px 字号 → 3.15px）
+    var MAX = 4400;                    // 粒子上限
+    var stepPx = 3;                    // 本次实际采样步长，由 sampleTargets 写入
     var FLIGHT = 1050;                 // 单粒子飞行时长
     var STAGGER = 430;                 // 入场错峰窗口
     var PUSH_R = 120;                  // 指针影响半径
@@ -76,11 +75,19 @@
         var originX = tBox.left - hBox.left - pad;
         var originY = tBox.top - hBox.top - pad;
 
+        /* 采样步长不写死：按字号等比缩放，小屏字小、点距也小，
+           这样手机上粒子数不会因为字变小而塌下去（之前是固定 4px，手机只剩几百颗） */
+        var fontPx = parseFloat(cs.fontSize) || 100;
+        var step = Math.max(1.5, fontPx * DENSITY);
+        stepPx = step;
+
         var pts = [];
-        for (var y = 0; y < h; y += STEP) {
-            for (var x = 0; x < w; x += STEP) {
-                if (data[((y * w + x) << 2) + 3] > 128) {
-                    pts.push({ x: originX + x, y: originY + y });
+        /* 步长是小数，索引必须先取整：直接 y*w+x 当浮点会串行，采出斜条纹 */
+        for (var yy = 0; yy < h; yy += step) {
+            var row = Math.floor(yy) * w;
+            for (var xx = 0; xx < w; xx += step) {
+                if (data[((row + Math.floor(xx)) << 2) + 3] > 128) {
+                    pts.push({ x: originX + xx, y: originY + yy });
                 }
             }
         }
@@ -105,14 +112,15 @@
         particles = pts.map(function (t) {
             var ang = Math.random() * Math.PI * 2;
             var rad = ring * (0.55 + Math.random() * 0.8);
-            /* 目标点加一点抖动，打散采样网格的规整感 */
-            var tjx = t.x + (Math.random() - 0.5) * 1.3;
-            var tjy = t.y + (Math.random() - 0.5) * 1.3;
+            /* 目标点加一点抖动，打散采样网格的规整感；抖动幅度跟着点距走 */
+            var jit = stepPx * 0.45;
+            var tjx = t.x + (Math.random() - 0.5) * jit;
+            var tjy = t.y + (Math.random() - 0.5) * jit;
             var d = Math.sqrt((t.x - cx) * (t.x - cx) + (t.y - cy) * (t.y - cy));
             if (d > maxD) maxD = d;
             var square = Math.random() < 0.1;
-            /* 统一基准半径 + 极小抖动：粒子整体看起来一样大，不抢字的形 */
-            var rBase = small ? 1.6 : 1.3;
+            /* 半径跟着点距走：点距小的地方点也小，密而不糊；整体仍然一样大 */
+            var rBase = Math.max(0.62, stepPx * 0.4);
             var r = rBase * (0.94 + Math.random() * 0.12);
             return {
                 tx: tjx, ty: tjy,
