@@ -64,11 +64,12 @@
 ```
 .
 ├── index.html          # 主页：想法流 / 小游戏 / 工具箱 / 项目卡片 / 彩蛋
-├── package.json        # 只用来跑 `npm run projects`，无任何依赖
+├── package.json        # 构建脚本入口（npm run build），无任何依赖
 ├── css/
 │   └── style.css       # 全站样式（含各面板与项目卡片）
 ├── scripts/
-│   └── fetch-projects.mjs  # 拉 GitHub 仓库列表，生成项目数据
+│   ├── fetch-projects.mjs  # 拉 GitHub 仓库列表，生成项目数据
+│   └── stamp-assets.mjs    # 给 js/css 引用打内容指纹（治 CDN 长缓存）
 ├── js/
 │   ├── data.js         # 站点数据：想法流、社交链接、FAQ、彩蛋文案
 │   ├── projects.generated.js # 自动生成：项目列表（勿手改）
@@ -109,12 +110,13 @@ npx serve .
 站点是静态的，但项目列表**由脚本生成**，不在页面里手写：
 
 ```bash
-npm run projects
-# 等价于 node scripts/fetch-projects.mjs
+npm run build      # 生成项目数据 + 给静态资源打指纹，发布前跑这一条
+npm run projects   # 只刷新项目列表（node scripts/fetch-projects.mjs）
+npm run stamp      # 只重新打资源指纹（node scripts/stamp-assets.mjs）
 ```
 
 它调 `https://api.github.com/users/<user>/repos`，把结果写进 `js/projects.generated.js`（`window.GITHUB_PROJECTS`）。
-生成文件已随仓库提交，**不跑构建也能正常打开页面**；只有想刷新项目列表时才需要执行。
+生成文件已随仓库提交，**不跑构建也能正常打开页面**；只有想刷新项目列表、或改了 js/css 需要换缓存时才要执行。
 
 - 想改某个仓库在站内显示的中文简介：改脚本顶部的 `DESC_OVERRIDES`，再重跑
 - 想换用户：`node scripts/fetch-projects.mjs someuser`，或设 `GITHUB_USER`
@@ -147,3 +149,12 @@ npm run projects
 ## 说明
 
 仓库未附许可证文件，默认保留所有权利。想复用其中某段实现，先开个 issue 说一声。
+
+### 为什么资源 URL 带 `?v=hash`
+
+站点部署在 CDN 上，`js` / `css` 的响应头是 `Cache-Control: max-age=31536000`（一年），
+而 `index.html` 是 `max-age=0`。这就埋了一个坑：**HTML 更新了，JS 还在浏览器缓存里**。
+新结构配旧脚本，典型症状是「点进去啥也没有」——旧的 `projects.js` 找不到新结构里的节点，直接 return，面板永远不打开。
+
+`scripts/stamp-assets.mjs` 会把 `<script src>`、`<link href>` 改成 `文件?v=内容md5前8位`：
+内容变了 URL 就变，缓存自然失效；内容没变则继续吃缓存。**改完 js/css 记得跑一次 `npm run build` 再提交。**
