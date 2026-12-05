@@ -943,6 +943,47 @@ body.forty-three-mode .post-card {
     .game-next canvas { width: 44px; height: 44px; }
     .game-btn { flex: 0 0 100%; }
     .game-controls { display: flex; }
+
+    /* 俄罗斯方块：舞台让出高度，触控条贴底常驻（原来被挤到面板外面，手机上根本点不到） */
+    #section-tetris {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    #section-tetris .game-main {
+        flex: 1 1 auto;
+        min-height: 0;
+        padding: 12px;
+        gap: 10px;
+    }
+    #section-tetris .game-stage {
+        flex: 1 1 auto;
+        min-height: 0;
+        align-items: center;
+    }
+    #section-tetris .game-stage canvas {
+        width: auto;
+        height: 100%;
+        max-width: 100%;
+        max-height: none;
+    }
+    #section-tetris .game-side {
+        flex: 0 0 auto;
+        padding: 0 12px;
+    }
+    #section-tetris .game-controls {
+        position: sticky;
+        bottom: 0;
+        z-index: 3;
+        margin-top: auto;
+        padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+        background: var(--card-bg);
+        border-top: 1px solid var(--line);
+    }
+    #section-tetris .game-controls button {
+        max-width: none;
+        height: 56px;
+    }
 }
 
 /* ---------- 五子棋面板 ---------- */
@@ -1460,3 +1501,40 @@ body.forty-three-mode .ms-cell.n8 { color: var(--accent); }
     .su-board { --su-cell: 34px; }
     .su-pad-btn { height: 36px; font-size: 16px; }
 }
+
+/* 打出：上拖过阈值时的预备态 */
+.pcard.is-armed {
+    border-color: rgba(220, 90, 60, 0.62);
+    box-shadow: 0 30px 70px rgba(150, 40, 20, 0.34), 0 0 0 1px rgba(220, 90, 60, 0.28);
+}
+.pcard.is-play { pointer-events: none; }
+
+/* 灰烬层 */
+.ash-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 300;
+    pointer-events: none;
+}
+
+/* 重新发牌 */
+.hand-reset {
+    position: absolute;
+    top: 22px;
+    right: 68px;
+    z-index: 330;
+    padding: 7px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+.hand-reset:hover {
+    border-color: rgba(255, 255, 255, 0.7);
+    color: #fff;
+    background: rgba(255, 255, 255, 0.16);
+}
+.hand-reset[hidden] { display: none; }

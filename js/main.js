@@ -136,12 +136,15 @@
     // ---------- 43 彩蛋 ----------
     const easterEgg = document.getElementById('easterEgg');
     let isFortyThree = false;
-    let originalTexts = new Map();
+
+    /* 节点 → 原始文本。这里用 WeakMap 逐节点记录，而不是开局拍一张快照：
+       游戏 / 工具 / 项目面板里的文本是后来才渲染出来的，快照里没有它们，
+       一旦被改写成 43，快照恢复时就找不到原文，于是「游戏里的 43 不会复原」。 */
+    const originalTexts = new WeakMap();
 
     function renderEggMessage(el, msg) { el.innerHTML = msg; }
 
-    function backupTextNodes() {
-        originalTexts.clear();
+    function eachTextNode(fn) {
         const walker = document.createTreeWalker(
             document.body, NodeFilter.SHOW_TEXT,
             {
@@ -151,89 +154,50 @@
                         if (parent.tagName === 'SCRIPT' || parent.tagName === 'STYLE') return NodeFilter.FILTER_REJECT;
                         parent = parent.parentElement;
                     }
-                    if (node.textContent.trim() === '') return NodeFilter.FILTER_REJECT;
                     return NodeFilter.FILTER_ACCEPT;
                 }
             }
         );
         let node;
-        while ((node = walker.nextNode()) !== null) {
-            originalTexts.set(node, node.textContent);
-        }
+        while ((node = walker.nextNode()) !== null) fn(node);
     }
 
     function setAllTextTo43() {
-        const walker = document.createTreeWalker(
-            document.body, NodeFilter.SHOW_TEXT,
-            {
-                acceptNode: function (node) {
-                    let parent = node.parentElement;
-                    while (parent) {
-                        if (parent.tagName === 'SCRIPT' || parent.tagName === 'STYLE') return NodeFilter.FILTER_REJECT;
-                        parent = parent.parentElement;
-                    }
-                    if (node.textContent.trim() === '') return NodeFilter.FILTER_REJECT;
-                    return NodeFilter.FILTER_ACCEPT;
-                }
-            }
-        );
-        let node;
-        while ((node = walker.nextNode()) !== null) {
+        eachTextNode(function (node) {
+            if (!node.textContent.trim()) return;
+            if (!originalTexts.has(node)) originalTexts.set(node, node.textContent);
             node.textContent = '43';
-        }
+        });
         document.body.classList.add('forty-three-mode');
     }
 
     function restoreAllText() {
-        originalTexts.forEach(function (original, node) {
-            node.textContent = original;
+        eachTextNode(function (node) {
+            const origin = originalTexts.get(node);
+            if (typeof origin === 'string') {
+                node.textContent = origin;
+                originalTexts.delete(node);
+            }
         });
         document.body.classList.remove('forty-three-mode');
     }
 
     function toggleFortyThree() {
-        if (!isFortyThree) {
-            setAllTextTo43();
-            isFortyThree = true;
-        } else {
-            restoreAllText();
-            isFortyThree = false;
-        }
+        isFortyThree = !isFortyThree;
+        if (isFortyThree) setAllTextTo43();
+        else restoreAllText();
     }
 
-    function initEasterEgg() {
+    (function initEasterEgg() {
         const msgs = D.eggMessages;
-        const msg = msgs[Math.floor(Math.random() * msgs.length)];
-        renderEggMessage(easterEgg, msg);
-        backupTextNodes();
-    }
-    initEasterEgg();
+        renderEggMessage(easterEgg, msgs[Math.floor(Math.random() * msgs.length)]);
+    })();
 
+    /* 唯一入口：页脚最下面那行 43 文案。
+       双击 logo 与 Konami 码两条捷径已移除——它们会在游戏面板开着时误触发，
+       而且触发后没有可见的「已开启」提示，很容易被当成 bug。 */
     easterEgg.addEventListener('click', function (e) {
         e.stopPropagation();
         toggleFortyThree();
-    });
-
-    // 隐藏彩蛋：双击 logo 也触发 43 模式
-    document.getElementById('logo').addEventListener('dblclick', function () {
-        toggleFortyThree();
-    });
-
-    // 隐藏彩蛋：Konami 码
-    const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
-    let konamiIdx = 0;
-    window.addEventListener('keydown', function (e) {
-        // 面板打开时（游戏/工具）不响应 Konami 彩蛋，避免误触
-        if (location.hash === '#/game' || location.hash === '#/tools') return;
-        const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-        if (k === KONAMI[konamiIdx]) {
-            konamiIdx++;
-            if (konamiIdx === KONAMI.length) {
-                konamiIdx = 0;
-                toggleFortyThree();
-            }
-        } else {
-            konamiIdx = (k === KONAMI[0]) ? 1 : 0;
-        }
     });
 })();
