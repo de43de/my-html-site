@@ -560,6 +560,112 @@ body.forty-three-mode .post-card {
     border-color: rgba(255, 221, 68, 0.5) !important;
 }
 
+/* ---------- 想法流：两条绳子串起卡片（js/feed-rope.js） ---------- */
+.post-list.rope-on {
+    position: relative;
+    padding-top: 46px;           /* 给横梁和绳子留出空间 */
+    touch-action: manipulation;  /* 手机上双击剪绳子，别先触发双击缩放 */
+}
+.post-list.rope-on .post-card {
+    position: relative;
+    z-index: 1;
+    /* 摆动只走 transform，别让入场那 0.7s 过渡把摆动拖成慢动作 */
+    transition: opacity 0.35s ease, border-color 0.3s ease;
+    will-change: transform;
+}
+.rope-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    overflow: visible;           /* 绳子端点可以画到列表上边界之外 */
+    pointer-events: none;
+    z-index: 0;
+}
+.rope {
+    stroke: #cdc7bd;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+}
+.rope-nail {
+    fill: #b3ada2;
+    stroke: rgba(255, 255, 255, 0.9);
+    stroke-width: 1;
+}
+.rope-fall {
+    stroke: #c4beb4;
+    opacity: 0.9;
+}
+/* 剪断后掉下来、堆在下面的卡片：可以按住拖走。
+   去掉过渡，否则每帧写的位置会被过渡拖成慢动作；
+   touch-action 只放行纵向，手机还能从这摞上往下滑页面 */
+.post-card.is-fallen {
+    transition: none;
+    cursor: grab;
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+}
+.post-card.is-fallen.is-dragging {
+    cursor: grabbing;
+    transition: none;
+}
+/* 卡片堆在下面时，地上那一圈影子 */
+.rope-pile-shadow {
+    position: absolute;
+    left: 50%;
+    bottom: 2px;
+    z-index: 0;
+    width: min(620px, 86%);
+    height: 52px;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, rgba(70, 58, 44, 0.16), rgba(70, 58, 44, 0) 72%);
+    opacity: 0;
+    transform: translateX(-50%) scale(0.72);
+    transition: opacity 0.42s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rope-pile-shadow.is-on {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+}
+.rope-restore {
+    position: absolute;
+    top: 6px;
+    right: 4px;
+    z-index: 2;
+    padding: 4px 12px 5px;
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    background: var(--card-bg);
+    color: var(--text-3);
+    font-family: inherit;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    line-height: 1.5;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(-6px);
+    pointer-events: none;
+    visibility: hidden;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: opacity 0.32s ease, transform 0.32s ease, color 0.25s ease, border-color 0.25s ease,
+        visibility 0s linear 0.32s;
+}
+.rope-restore.is-on {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+    visibility: visible;
+    transition: opacity 0.32s ease, transform 0.32s ease, color 0.25s ease, border-color 0.25s ease, visibility 0s;
+}
+.rope-restore:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+}
+.rope-restore:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
 /* ---------- 面板钉子 / 重力（js/panel-physics.js） ---------- */
 .panel-pin {
     position: absolute;

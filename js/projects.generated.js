@@ -1,6 +1,6 @@
 /* 自动生成，不要手改：改内容请跑 `npm run projects`
    数据来源 https://api.github.com/users/de43de/repos
-   生成于 2026-12-05T14:39:49.559Z */
+   生成于 2026-12-06T02:12:30.082Z */
 window.GITHUB_PROJECTS = [
     {
         "name": "my-html-site",
