@@ -37,7 +37,8 @@ window.SITE_DATA = {
         { key: "qq", icon: "fab fa-qq", label: "QQ", action: "qq" },
         { key: "x", icon: "fab fa-x-twitter", label: "X", href: "https://x.com/dededqvw" },
         { key: "tg", icon: "fab fa-telegram", label: "Telegram", href: "https://t.me/de_de43" },
-        { key: "bili", icon: "fas fa-tv", label: "B站", href: "https://b23.tv/CgXzgH3" },
+        { key: "bili", label: "B站", href: "https://b23.tv/CgXzgH3", svg: "<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M7 3l3 3M17 3l-3 3'/><rect x='2' y='6' width='20' height='15' rx='4'/><path d='M9 12v2M15 12v2'/></svg>" },
+        { key: "github", icon: "fab fa-github", label: "GitHub", href: "https://github.com/de43de" },
         { key: "ig", icon: "fab fa-instagram", label: "Instagram", href: "https://www.instagram.com/dede114514" },
         { key: "mail", icon: "fas fa-envelope", label: "邮箱", href: "mailto:3603823836@qq.com" },
         { key: "steam", icon: "fab fa-steam", label: "Steam", action: "steam" }

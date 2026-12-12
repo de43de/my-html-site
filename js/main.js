@@ -79,7 +79,7 @@
         a.className = 'social-link';
         a.title = s.label;
         a.setAttribute('aria-label', s.label);
-        a.innerHTML = '<i class="' + s.icon + '"></i>';
+        a.innerHTML = s.svg ? s.svg : '<i class="' + s.icon + '"></i>';
         if (s.href) {
             a.href = s.href;
             if (s.href.indexOf('mailto:') !== 0) {
